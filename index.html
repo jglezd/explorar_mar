@@ -674,7 +674,9 @@ addEventListener('pointerup',end);addEventListener('pointercancel',end);
 const inPool=(x,z)=>{let c=false;for(let i=0,j=69;i<70;j=i++){const a=PTS[i],b=PTS[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)c=!c}return c};
 const nearPool=(x,z)=>[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].some(([a,b])=>inPool(x+a,z+b));
 const FAMILY=[[36.3,2.15,'¡El coche de Tito! 😎'],[41.5,2.35,'¡El coche de Papis!'],[46.4,2.05,'¡El coche de Tata! 💚']];
+const z6=p=>p.z<6&&p.z>-3.4&&STAIRS.some(s=>Math.abs(p.x-s)<1.15);
 function ground(x,z){
+ for(const[px,pz,w,d]of[[0,10,6,3],[9,9,4,4],[14,12,7,2.5],[22,9,4,4],[26,11,2.5,3]])if(x>px&&x<px+w&&z>pz&&z<pz+d)return 2.3;   // parterres
  if(Math.abs(x-31.4)<1.45&&Math.abs(z-13.2)<1.35)return null;
  if(x>33.9&&x<=48.3&&z>6.2&&z<12.8){return FAMILY.some(([cx,w])=>Math.abs(x-cx)<w&&z>8.4&&z<10.8)?null:2.4}
  if(x>-43&&x<=-2&&z>=9.8&&z<22){return nearPool(x,z)?null:2}
@@ -823,7 +825,7 @@ function startPose(kind){posing=kind;poseT=0;playing=false;sw(false);trans=1;doc
 function endPose(){posing=null;document.body.classList.remove('pose');$('selfiebar').classList.remove('on');cam.clearViewOffset();arms.forEach(a=>a.el.rotation.z=0)}
 function posado(dt){if(!posing)return;poseT+=dt;
  const mirror=posing==='mirror',water=mode==='swim',face=mirror?0:yaw,fx=-Math.sin(face),fz=-Math.cos(face);
- bodyG.rotation.x=0;head.rotation.x=0;bodyG.position.y=.91+Math.sin(poseT*2.4)*.008;
+ bodyG.rotation.x=0;head.rotation.x=0;bodyG.position.y=1.07+Math.sin(poseT*2.4)*.008;
  legs.forEach((l,i)=>{const k=water?Math.sin(poseT*3+i*Math.PI):0;l.hip.rotation.x=k*.25;l.knee.rotation.x=water?-.2-Math.max(0,-k)*.3:-.02});
  arms.forEach(a=>{a.sh.rotation.set(0,0,a.s*.22);a.el.rotation.set(.15,0,0)});
  {const a=arms[0];a.sh.rotation.set(.25,0,a.s*2.25);a.el.rotation.set(.1,0,a.s*(.45+Math.sin(poseT*7)*(mirror?.12:.4)))}
@@ -1121,7 +1123,7 @@ function pose(moving,dt){
  if(mode==='swim'){bodyG.rotation.x=-Math.PI/2;bodyG.position.y=0;head.rotation.x=1.15;const k=Math.sin(time*(moving?10:2.5));
   legs.forEach((l,i)=>{const s=i?-1:1;l.hip.rotation.x=k*.4*s;l.knee.rotation.x=-.15-Math.max(0,k*s)*.3});
   arms.forEach(a=>{a.sh.rotation.set(Math.PI-.35,0,a.s*.18);a.el.rotation.x=.25})}
- else{bodyG.rotation.x=0;head.rotation.x=0;if(moving)walkT+=dt*9;const k=moving?Math.sin(walkT):0;bodyG.position.y=.91+(moving?Math.abs(Math.cos(walkT))*.04:Math.sin(time*2)*.006);
+ else{bodyG.rotation.x=0;head.rotation.x=0;if(moving)walkT+=dt*9;const k=moving?Math.sin(walkT):0;bodyG.position.y=1.07+(moving?Math.abs(Math.cos(walkT))*.04:Math.sin(time*2)*.006);
   legs.forEach((l,i)=>{const s=i?-1:1;l.hip.rotation.x=jump?.5:k*.6*s;l.knee.rotation.x=jump?-.9:-Math.max(0,-k*s)*.8-.02});
   arms.forEach(a=>{a.sh.rotation.set(jump?2.6:-k*.5*a.s,0,a.s*.13);a.el.rotation.x=a.s>0?.5:.2})}
  locks.forEach((l,i)=>{l.rotation.set(mode==='swim'?Math.sin(time*4+i)*.15+.1:-.12-(moving?Math.abs(Math.sin(walkT))*.2:0),0,(i-2)*.07+Math.sin(time*2+i*2)*.05)})}
@@ -1152,7 +1154,7 @@ function step(dt){time+=dt;
   if(air<25&&msgT<=0)say('Queda poco aire: sube a la superficie',1.5);
   if(air<=0)pos.y+=3*dt}
  if(mode!=='swim')up_=false;
- sara.position.copy(pos);if(up_)sara.position.y+=Math.sin(time*2.2)*.04;
+ sara.position.copy(pos);if(mode==='walk'&&!jump&&z6(pos))sara.position.y+=.05;if(up_)sara.position.y+=Math.sin(time*2.2)*.04;
  sara.rotation.set(mode==='swim'?(up_?Math.min(0,pitch)+.12:pitch):0,yaw,mode==='swim'?-ix*.3:0,'YXZ');pose(moving,dt);
  if(trans<1){trans=Math.min(1,trans+dt/.7);const e=trans*trans*(3-2*trans);toQ.copy(sara.quaternion);sara.quaternion.copy(fromQ).slerp(toQ,e);sara.position.lerpVectors(fromP,sara.position.clone(),e)}
  for(const a of animals){const g=a.g,d=g.position.distanceTo(pos);
