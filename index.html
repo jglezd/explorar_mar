@@ -53,12 +53,13 @@ body.walk #jump{display:block}
 <div class="screen show" id="start"><h1>Sara,<br>exploradora del mar</h1><div>
 <p>Hoy toca explorar Tabaiba. Ponte el tubo: bajo el solárium viven <b>5 animales</b>: fotografíalos a todos.</p>
 <p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
-<button class="big" id="go">¡Vamos!</button></div></div>
+<p id="keys">⌨️ Con teclado: mano derecha en las <b>flechas</b> para girar y moverte; mano izquierda: <b>Espacio</b> andar o nadar, <b>A</b> saltar o foto, <b>S</b> para el botón amarillo.</p><button class="big" id="go">¡Vamos!</button></div></div>
 <div class="screen" id="closet"><h1>Vestuario</h1><div id="suits"></div><button class="big" id="out">Salir</button></div>
 
 <style>#closet .card{margin:8px auto;padding:8px}#closet .card img{height:92px;width:auto;margin:0 auto}#prize{z-index:20}#prize img{width:70%;max-width:290px}#closet .card.no{padding:10px}#closet button{padding:9px 22px;margin-top:6px}</style>
 <div class="screen" id="prize"><h1>🎉 ¡Has encontrado un bañador nuevo!</h1><img id="prizeimg" alt=""><h1 id="prizename"></h1><p>Ve al vestuario, junto a los coches, para ponértelo.</p><button class="big" id="prizeok">¡Genial!</button></div>
 
+<style>#keys{display:none}@media (hover:hover) and (pointer:fine){#keys{display:block}#swim::after{content:'Espacio'}#shot::after,#jump::after{content:'tecla A'}#swim::after,#shot::after,#jump::after{display:block;font-size:10px;font-weight:600;opacity:.85}#act::after{content:' (S)'}#up::after{content:' (S)'}}</style>
 <div class="screen" id="album"><h1>Tu álbum</h1><div id="cards"></div><button class="big" id="close">Volver al mar</button><br><button class="pill" id="reset">Empezar de cero</button></div>
 
 <div class="screen" id="end"><h1>¡Misión cumplida!</h1><p id="final">Sara, has fotografiado los 5 animales sin molestarlos. Así bucea una auténtica exploradora.<br><br>Te quiero mucho,<br><b>Tito</b></p><button class="big" id="see">Ver mis fotos</button></div>
@@ -605,7 +606,9 @@ const sw=v=>{swim=v;$('swim').classList.toggle('on',v)};
 $('jump').addEventListener('pointerdown',doJump);
 $('swim').addEventListener('pointerdown',e=>{$('swim').setPointerCapture(e.pointerId);sw(true)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('swim').addEventListener(n,()=>sw(false)));
-addEventListener('keydown',e=>{keys[e.key]=1;if(e.key==='Enter')shoot();if(e.key==='j'&&mode==='walk')doJump()});addEventListener('keyup',e=>keys[e.key]=0);
+const tap=id=>{const b=$(id);if(getComputedStyle(b).display!=='none')b.dispatchEvent(new Event('pointerdown'))};
+addEventListener('keydown',e=>{keys[e.key]=1;const k=e.key.toLowerCase();if(k===' '&&playing){e.preventDefault();if(document.activeElement)document.activeElement.blur()}
+ if(e.repeat||e.ctrlKey||e.metaKey)return;if(k==='a'){if(mode==='swim')shoot();else doJump()}if(k==='s'&&playing){tap('act');tap('up')}});addEventListener('keyup',e=>keys[e.key]=0);
 addEventListener('contextmenu',e=>e.preventDefault());
 const v=new THREE.Vector3();
 function target(){let best=null;cam.updateMatrixWorld();for(const a of animals){v.copy(a.g.position).project(cam);const d=a.g.position.distanceTo(pos);
@@ -710,7 +713,7 @@ const pics=designs.map(t=>{const c=document.createElement('canvas');c.width=360;
  x.strokeStyle='#fff';x.lineWidth=7;x.lineJoin='round';x.stroke(P);x.font='900 52px sans-serif';x.textAlign='center';x.lineWidth=9;x.strokeStyle='#123a55';x.strokeText('SARA',180,180);x.fillStyle='#fff';x.fillText('SARA',180,180);return c});
 let rev=null;
 const prize=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.4),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,fog:false,toneMapped:false,depthTest:false}));m.renderOrder=10;m.visible=false;scene.add(m);return m})();
-function showPrize(i){playing=false;sw(false);$('prizeimg').src=pics[i].toDataURL();$('prizename').textContent='Bañador '+SUITS[i][0];$('prize').classList.add('show')}
+function showPrize(i){playing=false;sw(false);$('prizeimg').src=pics[i].toDataURL();$('prizename').textContent='Bañador '+SUITS[i][0];$('prize').classList.add('show');setTimeout(()=>$('prizeok').focus(),50)}
 let ropa={own:[0],wear:0};try{const d=JSON.parse(localStorage.getItem('sara-ropa'));if(d&&d.own)ropa=d}catch(e){}
 const saveRopa=()=>{try{localStorage.setItem('sara-ropa',JSON.stringify(ropa))}catch(e){}};
 function wear(i){ropa.wear=i;suit.map=designs[i];suit.color.set(0xffffff);suit.needsUpdate=true;saveRopa()}
