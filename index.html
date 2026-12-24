@@ -8,13 +8,14 @@
 html,body{height:100%;overflow:hidden;background:#04334d;color:#fff;font-family:ui-rounded,-apple-system,system-ui,sans-serif;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+#albumBtn{display:grid;grid-template-columns:auto auto;gap:3px 12px;text-align:left;line-height:1.3;padding:7px 14px;border-radius:16px;font-variant-numeric:tabular-nums;align-self:flex-start}#hud .pill:first-child{align-self:flex-start}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
 .pill{background:#0008;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;pointer-events:auto}
 #air{width:90px;height:8px;border-radius:4px;background:#fff3;display:inline-block;margin-left:6px;overflow:hidden}
 #air i{display:block;height:100%;background:#5ff0d0;width:100%}
 #frame{position:fixed;left:50%;top:42%;width:64vmin;height:46vmin;transform:translate(-50%,-50%);pointer-events:none;border:2px solid #fff5;border-radius:14px}
 #frame.on{border-color:#ffe14d;box-shadow:0 0 18px #ffe14d88}
-#msg{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 60px);text-align:center;font-size:15px;font-weight:600;text-shadow:0 1px 4px #000;pointer-events:none}
+#msg{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 74px);text-align:center;font-size:15px;font-weight:600;text-shadow:0 1px 4px #000;pointer-events:none}
 .act{position:fixed;right:calc(env(safe-area-inset-right) + 18px);border-radius:50%;width:84px;height:84px;font-size:14px;font-weight:800;box-shadow:0 4px 14px #0006}
 #shot{bottom:calc(env(safe-area-inset-bottom) + 26px);background:#e9372f;border:5px solid #fff}
 #swim{bottom:calc(env(safe-area-inset-bottom) + 128px);background:#0f8fb0}
@@ -44,21 +45,40 @@ body.walk #jump{display:block}
 #mask{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 52% at 50% 46%,#0000 55%,#021522d9 100%)}
 </style></head><body class="walk">
 <canvas id="c"></canvas><div id="mask"></div>
-<div id="hud"><div class="pill"><span id="airL">Aire</span><span id="air"><i></i></span></div><button class="pill" id="albumBtn">Álbum <span id="count">0/5</span></button></div>
+<div id="hud"><div class="pill"><span id="airL">Aire</span><span id="air"><i></i></span></div><button class="pill" id="albumBtn" aria-label="Abrir el álbum"><span>📸 <span id="count">0/5</span></span><span>🐚 <span id="scount">0/10</span></span><span>🐱 <span id="ccount">0/2</span></span><span>👙 <span id="bcount">0/4</span></span></button></div>
 <div id="frame"></div><div id="msg"></div>
+<button id="selfie" aria-label="Selfie">🤳</button>
+<div id="selfiebar"><img id="selfieimg" class="selfie" alt=""><p id="selfiehint"></p><button class="big" id="selfieshot">📸 Hacer foto</button><button class="big" id="selfieback">Volver</button></div>
 <div id="joy"><i></i></div>
 <button class="act" id="swim">NADAR</button><button class="act" id="shot" aria-label="Hacer foto">FOTO</button>
 <button class="act" id="jump">SALTAR</button><button id="act"></button><button id="up">⬆️ SUBIR A TIERRA</button><div id="flash"></div>
 
 <div class="screen show" id="start"><h1>Sara,<br>exploradora del mar</h1><div>
 <p>Hoy toca explorar Tabaiba. Ponte el tubo: bajo el solárium viven <b>5 animales</b>: fotografíalos a todos. 🐱 Y Mia y Noa se han escapado por ahí arriba: ¡búscalas! 🐚 Y en el fondo hay 10 conchas escondidas.</p>
-<p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
-<p id="keys">⌨️ Con teclado: mano derecha en las <b>flechas</b> para girar y moverte; mano izquierda: <b>Espacio</b> andar o nadar, <b>A</b> saltar o foto, <b>S</b> para el botón amarillo.</p><button class="big" id="go">¡Vamos!</button></div></div>
+<p>🤳 Hazte selfies cuando quieras para lucir tus premios.</p><p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
+<p id="keys">⌨️ Con teclado: mano derecha en las <b>flechas</b> para girar y moverte; mano izquierda: <b>Espacio</b> andar o nadar, <b>A</b> saltar o foto, <b>S</b> para el botón amarillo, <b>D</b> para el selfie.</p><button class="big" id="go">¡Vamos!</button></div></div>
 <div class="screen" id="closet"><h1>Vestuario</h1><div id="suits"></div><button class="big" id="out">Salir</button></div>
 
-<style>#closet .card{margin:8px auto;padding:8px}#closet .card img{height:92px;width:auto;margin:0 auto}#prize{z-index:20}#prize img{width:70%;max-width:290px}#closet .card.no{padding:10px}#closet button{padding:9px 22px;margin-top:6px}</style>
-<div class="screen" id="prize"><h1>🎉 ¡Has encontrado un bañador nuevo!</h1><img id="prizeimg" alt=""><h1 id="prizename"></h1><p>Ve al vestuario, junto a los coches, para ponértelo.</p><button class="big" id="prizeok">¡Genial!</button></div>
+<style>#closet .card{margin:8px auto;padding:8px}#closet .card img{height:92px;width:auto;margin:0 auto}#closet .card.no{padding:10px}#closet button{padding:9px 22px;margin-top:6px}</style>
+<style>#win{position:fixed;left:50%;top:40%;width:min(88vw,360px);transform:translate(-50%,-50%);z-index:20;pointer-events:none;display:none;text-align:center;color:#fff;text-shadow:0 2px 6px #001a2acc,0 0 2px #001a2a}
+#win .medal{position:relative;width:180px;height:180px;margin:0 auto 8px}#win.xl .medal{width:230px;height:230px}
+#win .rays{position:absolute;inset:-35%;border-radius:50%;background:repeating-conic-gradient(#ffe14d66 0 10deg,#ffe14d00 10deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 40%,#0000);mask:radial-gradient(closest-side,#000 40%,#0000);animation:spin 6s linear infinite}
+#win img{position:relative;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#06304acc;border:4px solid #ffe14d;box-shadow:0 0 28px #ffe14dcc;box-sizing:border-box;animation:sway 1.3s ease-in-out infinite alternate}
+#win small{display:block;font-size:15px;font-weight:800;color:#ffe14d}#win b{display:block;font-size:27px;line-height:1.15}#win.xl b{font-size:30px}#win span{display:block;font-size:14px;margin-top:4px}
+#confetti{position:fixed;inset:0;z-index:19;pointer-events:none;overflow:hidden}#confetti i{position:absolute;top:-14px;width:8px;height:13px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes sway{from{transform:rotate(-7deg) scale(.97)}to{transform:rotate(7deg) scale(1.03)}}</style>
+<div id="win" role="status"><div class="medal"><div class="rays"></div><img id="winimg" alt=""></div><small id="wintitle"></small><b id="winname"></b><span id="wintext"></span></div><div id="confetti"></div>
 
+<style>#selfie{position:fixed;right:calc(env(safe-area-inset-right) + 31px);bottom:calc(env(safe-area-inset-bottom) + 230px);width:58px;height:58px;border-radius:50%;background:#ffffffe6;font-size:27px;box-shadow:0 4px 14px #0006;display:none}
+#selfiebar{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 18px);text-align:center;display:none;z-index:15}
+body.pose #selfiebar.on{display:block}#selfiebar .big{margin:6px}#selfieback{background:#fff}
+#selfieimg{display:none;width:46%;max-width:220px;margin:0 auto;border:5px solid #fff;border-radius:8px;box-shadow:0 6px 20px #0008;transform:rotate(-3deg)}
+img.selfie{-webkit-touch-callout:default!important;-webkit-user-select:auto!important;user-select:auto!important}
+#selfiehint{font-size:13px;font-weight:700;text-shadow:0 1px 4px #000;margin:6px}
+body.pose .act,body.pose #hud,body.pose #act,body.pose #up,body.pose #frame,body.pose #msg,body.pose #joy,body.pose #selfie,body.pose #mask{display:none!important}
+#closet.show{top:48%;background:#032a40f5;border-radius:22px 22px 0 0;padding:6px 14px 0}#closet h1{font-size:22px;margin:4px 0 8px}
+#suits{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 auto}#closet #suits .card{margin:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#closet.show{display:flex;flex-direction:column;overflow:hidden}#closet h1{flex:none}#closet #suits{flex:1;min-height:0;width:100%;overflow-y:auto;touch-action:pan-y;align-content:start}#closet #out{flex:none;align-self:center;margin:8px 0 calc(env(safe-area-inset-bottom) + 10px)}</style>
 <style>#keys{display:none}@media (hover:hover) and (pointer:fine){#keys{display:block}#swim::after{content:'Espacio'}#shot::after,#jump::after{content:'tecla A'}#swim::after,#shot::after,#jump::after{display:block;font-size:10px;font-weight:600;opacity:.85}#act::after{content:' (S)'}#up::after{content:' (S)'}}</style>
 <div class="screen" id="album"><h1>Tu álbum</h1><div id="cards"></div><button class="big" id="close">Volver al mar</button><br><button class="pill" id="reset">Empezar de cero</button></div>
 
@@ -394,32 +414,104 @@ const hairT=tex(128,128,(x,w,h)=>{x.fillStyle='#e9b84e';x.fillRect(0,0,w,h);for(
 const hairM=mat(0xffffff,{map:hairT,roughness:.42,emissive:lin(0x2a1a00),envMapIntensity:.9});
 function limb(p,c,r1,r2,len){const pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push(new THREE.Vector2(r2+(r1-r2)*t+Math.sin(t*Math.PI*(1.1))*r1*.09,-len+t*len))}mesh(new THREE.LatheGeometry(pts,20),c,p);mesh(ball,c,p,0,0,0,r1,r1,r1);mesh(ball,c,p,0,-len,0,r2,r2,r2)}
 const lathe=(pts,c)=>mesh(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(a=>new THREE.Vector2(...a))).getPoints(24),32),c,bodyG,0,.08,0,1,1,.72);
-lathe([[0,-.32],[.15,-.3],[.17,-.2],[.13,0],[.168,.14],[.176,.19]],suit);
-lathe([[.176,.19],[.18,.2],[.17,.3],[.07,.37],[0,.38]],skin);
-for(const s of[-1,1])for(const z of[-1,1])mesh(box,suit,bodyG,s*.09,.33,z*.11,.04,.2,.02).rotation.x=-z*.18;
+lathe([[0,-.32],[.148,-.3],[.165,-.2],[.128,0],[.162,.14],[.174,.19]],suit);
+lathe([[.174,.19],[.176,.21],[.165,.29],[.11,.345],[.06,.375],[0,.385]],skin);
+{ // escote redondeado y tirantes
+ const prof=new THREE.SplineCurve([[.174,.19],[.176,.21],[.165,.29],[.11,.345],[.06,.375]].map(a=>new THREE.Vector2(...a))),P=prof.getPoints(60);
+ const rAt=y=>{for(let i=1;i<P.length;i++)if(P[i].y>=y){const a=P[i-1],b=P[i];return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y||1)}return .06};
+ const top=a=>.215+.085*Math.pow(Math.abs(Math.sin(a)),2.2),vs=[],uv=[],ix=[],N=64,M=8;
+ for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,y=.19+(top(a)-.19)*j/M,r=rAt(y)+.0035;vs.push(Math.sin(a)*r,y+.08,Math.cos(a)*r*.72);uv.push(i/N,.8+.2*j/M)}
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;ix.push(a,a+1,b,b,a+1,b+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();mesh(g,suit,bodyG);
+ for(const s of[-1,1]){const pts=[];for(const[y,f]of[[.255,-1],[.31,-1],[.355,-1],[.378,0],[.355,1],[.31,1],[.255,1]]){const r=rAt(y)+.006,X=s*Math.min(.1-(y-.25)*.25,r*.92);pts.push(V(X,y+.08+(f?0:.004),f*Math.sqrt(Math.max(0,r*r-X*X))*.72))}
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.012,8),suit,bodyG)}}
 const nameM=new THREE.MeshBasicMaterial({toneMapped:false,transparent:true,map:(()=>{const t=tex(256,96,(x,w,h)=>{x.font='900 78px -apple-system,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle='#8a0f45';x.strokeText('SARA',w/2,h/2+4);x.fillStyle='#fff';x.fillText('SARA',w/2,h/2+4)});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t})()});
 for(const[z,ry]of[[.138,0],[-.138,Math.PI]]){const g=new THREE.CylinderGeometry(.19,.19,.14,20,1,true,-.95,1.9);const n=mesh(g,nameM,bodyG,0,.035,0,1,1,.74);n.rotation.y=ry}
-const head=G();head.position.y=.62;bodyG.add(head);
-mesh(cyl,skin,head,0,-.14,0,.055,.12,.055);mesh(ball,skin,head,0,.01,0,.17,.19,.17);
-for(const s of[-1,1]){mesh(ball,0xffffff,head,s*.062,.025,-.15,.033,.026,.02);mesh(ball,0x2b7ab5,head,s*.062,.023,-.168,.019,.021,.008);mesh(ball,0x101820,head,s*.062,.023,-.175,.009,.011,.004);mesh(ball,0xffffff,head,s*.056,.031,-.179,.004,.004,.003);mesh(box,0xa8742a,head,s*.064,.068,-.158,.052,.008,.01).rotation.z=-s*.12;mesh(ball,0xe79a86,head,s*.1,-.045,-.13,.028,.018,.012)}
-mesh(ball,skin,head,0,-.02,-.17,.022,.026,.025);mesh(new THREE.TorusGeometry(.045,.008,6,12,Math.PI),0xb8505c,head,0,-.07,-.158).rotation.z=Math.PI;
-mesh(new THREE.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*.55),hairM,head,0,.035,.012,.19,.2,.19).rotation.x=.42;
-mesh(ball,hairM,head,0,0,.07,.172,.19,.135);
-const strand=(pts,r,p)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,r,8),q=g.attributes.position,c=new THREE.CatmullRomCurve3(pts);
- for(let i=0;i<=16;i++){const m=c.getPointAt(i/16),k=1-Math.pow(i/16,2.5)*.85;for(let j=0;j<=8;j++){const n=i*9+j;q.setXYZ(n,m.x+(q.getX(n)-m.x)*k,m.y+(q.getY(n)-m.y)*k,m.z+(q.getZ(n)-m.z)*k)}}return mesh(g,hairM,p)};
-for(let i=0;i<9;i++){const a=(i/8-.5)*2.5;strand([V(0,.2,.03),V(Math.sin(a)*.17,.1,Math.cos(a)*.15+.02),V(Math.sin(a)*.195,-.06,Math.cos(a)*.17+.02)],.04,head)}
-for(const s of[-1,1]){strand([V(s*.02,.2,-.08),V(s*.12,.15,-.14),V(s*.175,.02,-.1),V(s*.19,-.14,-.04),V(s*.17,-.24,-.02)],.038,head);strand([V(0,.21,-.06),V(s*.09,.19,-.15),V(s*.15,.1,-.14),V(s*.18,.04,-.09)],.028,head)}
-const locks=[];for(let i=-2;i<=2;i++){const l=G();l.position.set(i*.062,-.02,.13);for(let k=0;k<5;k++){const o=(k-2)*.028,z=hsh(i+3,k,1)*.04,L=.36+hsh(i+3,k,2)*.1-Math.abs(i)*.025;strand([V(o*.3,.07,-.03),V(o,-.07,.04+z),V(o*1.3+Math.sin(k+i)*.02,-L*.6,.03+z),V(o*1.1+Math.sin(k*2+i)*.03,-L,.015+z)],.024,l)}head.add(l);locks.push(l)}
-mesh(new THREE.TorusGeometry(.178,.014,8,28),pink,head,0,.085,0).rotation.x=Math.PI/2+.25;
+// ---- cabeza de Sara ----
+const head=G();head.position.y=.625;head.scale.setScalar(1.07);bodyG.add(head);
+mesh(new THREE.CylinderGeometry(.047,.056,.14,18),skin,head,0,-.15,.008);
+const faceT=(()=>{const W=512,H=572,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const px=v=>(.5-v/.34)*W,py=v=>(1-(v+.19)/.38)*H;
+ x.fillStyle='#eeb690';x.fillRect(0,0,W,H);
+ const soft=(cx,cy,rx,ry,col)=>{x.save();x.translate(cx,cy);x.scale(rx,ry);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore()};
+ for(const s of[-1,1]){soft(px(s*.098),py(-.042),56,38,'#f2707bb0')}
+ for(const s of[-1,1]){const cx=px(s*.063),cy=py(.01),d=cx<W/2?-1:1;   // d: hacia fuera
+  const almond=()=>{x.beginPath();x.moveTo(cx-46,cy+4);x.bezierCurveTo(cx-40,cy-42,cx+38,cy-44,cx+46,cy-4);x.bezierCurveTo(cx+36,cy+36,cx-32,cy+38,cx-46,cy+4);x.closePath()};
+  soft(cx,cy-32,58,30,'#c8806055');
+  x.save();almond();x.fillStyle='#fffdfb';x.fill();x.clip();
+  const g=x.createRadialGradient(cx,cy+12,2,cx,cy,32);g.addColorStop(0,'#8fe3ff');g.addColorStop(.55,'#2f8fd4');g.addColorStop(1,'#123a66');
+  x.fillStyle=g;x.beginPath();x.arc(cx-d*2,cy,31,0,7);x.fill();x.strokeStyle='#0d2b4d';x.lineWidth=3;x.stroke();
+  x.fillStyle='#071320';x.beginPath();x.arc(cx-d*2,cy,15,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(cx-12,cy-12,9.5,0,7);x.fill();x.beginPath();x.arc(cx+10,cy+13,4.5,0,7);x.fill();
+  const sh=x.createLinearGradient(0,cy-34,0,cy-10);sh.addColorStop(0,'#3a1c1466');sh.addColorStop(1,'#3a1c1400');x.fillStyle=sh;x.fillRect(cx-50,cy-40,100,34);x.restore();
+  x.strokeStyle='#4a2618';x.lineCap='round';x.lineWidth=8;x.beginPath();x.moveTo(cx-d*46,cy+(d<0?-3:3));x.bezierCurveTo(cx-d*30,cy-40,cx+d*28,cy-43,cx+d*47,cy-8);x.stroke();
+  x.lineWidth=4.5;for(const[a,b,e,f]of[[47,-8,61,-19],[40,-22,51,-37],[27,-31,34,-47]]){x.beginPath();x.moveTo(cx+d*a,cy+b);x.quadraticCurveTo(cx+d*(a+9),cy+b-4,cx+d*e,cy+f);x.stroke()}
+  x.strokeStyle='#8a4a3688';x.lineWidth=2.5;x.beginPath();x.moveTo(cx-34,cy+27);x.quadraticCurveTo(cx,cy+38,cx+34,cy+24);x.stroke();
+  x.strokeStyle='#a8703a';x.lineWidth=7;x.beginPath();x.moveTo(cx-d*36,cy-60);x.quadraticCurveTo(cx+d*4,cy-80,cx+d*46,cy-58);x.stroke()}
+ soft(W/2,py(-.033),17,12,'#d9775f88');
+ x.fillStyle='#f7d0b4';x.beginPath();x.ellipse(W/2-5,py(-.02),5,9,0,0,7);x.fill();
+ const my=py(-.078);
+ x.beginPath();x.moveTo(W/2-52,my-10);x.quadraticCurveTo(W/2,my+6,W/2+52,my-10);x.quadraticCurveTo(W/2+30,my+40,W/2,my+40);x.quadraticCurveTo(W/2-30,my+40,W/2-52,my-10);x.closePath();
+ x.fillStyle='#8e2f3c';x.fill();x.save();x.clip();x.fillStyle='#fff';x.beginPath();x.moveTo(W/2-60,my-20);x.lineTo(W/2+60,my-20);x.lineTo(W/2+60,my-2);x.quadraticCurveTo(W/2,my+18,W/2-60,my-2);x.fill();soft(W/2,my+38,30,14,'#f0818cff');x.restore();
+ x.strokeStyle='#d9606e';x.lineWidth=6;x.lineJoin='round';x.stroke();
+ x.strokeStyle='#b5525a';x.lineWidth=4;for(const d of[-1,1]){x.beginPath();x.moveTo(W/2+d*50,my-13);x.quadraticCurveTo(W/2+d*58,my-12,W/2+d*60,my-18);x.stroke()}
+ x.fillStyle='#c9805a88';for(const s of[-1,1])for(const[a,b]of[[.04,-.028],[.056,-.035],[.07,-.024],[.05,-.018],[.083,-.031]]){x.beginPath();x.arc(px(s*a),py(b),2.6,0,7);x.fill()}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
+const faceM=mat(0xffffff,{map:faceT,roughness:.6,emissive:lin(0x2a1208)});
+{const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){const nx=p.getX(i),ny=p.getY(i),nz=p.getZ(i),k=ny<0?ny*ny:0,
+  X=nx*.166*(1-.26*k),Y=ny*.185,Z=nz*.163*(1-.05*k);p.setXYZ(i,X,Y,Z);
+  if(nz<.1)uv.setXY(i,1-(X+.17)/.34,(Y+.19)/.38);else uv.setXY(i,.02,.5)}
+ g.computeVertexNormals();mesh(g,faceM,head)}
+mesh(ball,skin,head,0,-.022,-.158,.017,.016,.02);
+for(const s of[-1,1]){mesh(ball,skin,head,s*.163,-.005,.005,.022,.036,.026)}
+// pelo
+mesh(new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI*.52),hairM,head,0,.03,.016,.184,.194,.186).rotation.x=.5;
+mesh(ball,hairM,head,0,-.01,.066,.178,.196,.14);
+const strand=(pts,r,p)=>{const c=new THREE.CatmullRomCurve3(pts),g=new THREE.TubeGeometry(c,22,r,8),q=g.attributes.position;
+ for(let i=0;i<=22;i++){const m=c.getPointAt(i/22),k=1-Math.pow(i/22,2.2)*.9;for(let j=0;j<=8;j++){const n=i*9+j;q.setXYZ(n,m.x+(q.getX(n)-m.x)*k,m.y+(q.getY(n)-m.y)*k,m.z+(q.getZ(n)-m.z)*k)}}return mesh(g,hairM,p)};
+for(let i=0;i<11;i++){const a=(i/10-.5)*2.9;strand([V(0,.2,.04),V(Math.sin(a)*.18,.1,Math.cos(a)*.155+.025),V(Math.sin(a)*.205,-.08,Math.cos(a)*.175+.02),V(Math.sin(a)*.2,-.19,Math.cos(a)*.16+.03)],.044,head)}
+// flequillo ladeado
+for(let i=0;i<4;i++){const k=i*.017;strand([V(.055,.205,-.04),V(.0+k*.3,.178-k*.2,-.142+k*.4),V(-.085,.125-k*.8,-.15+k),V(-.156,.045-k,-.092+k),V(-.182,-.075-k*1.2,-.03+k)],.027-i*.002,head)}
+for(let i=0;i<3;i++){const k=i*.02;strand([V(.06,.205,-.045),V(.118,.168-k*.3,-.12+k),V(.166,.085-k,-.075+k),V(.184,-.05-k,-.035+k)],.026,head)}
+// mechones que enmarcan la cara y caen sobre los hombros
+for(const s of[-1,1])for(let i=0;i<3;i++){const o=i*.022;strand([V(s*.12,.12,-.02+o),V(s*.183,.0,-.04+o),V(s*.172,-.11,-.035+o),V(s*.2,-.19,-.02+o),V(s*.17,-.28,-.04+o),V(s*.19,-.33,-.02+o)],.03-i*.003,head)}
+const locks=[];for(let i=-2;i<=2;i++){const l=G();l.position.set(i*.064,-.02,.135);for(let k=0;k<5;k++){const o=(k-2)*.03,z=hsh(i+3,k,1)*.04,L=.4+hsh(i+3,k,2)*.1-Math.abs(i)*.02;strand([V(o*.3,.08,-.03),V(o,-.07,.042+z),V(o*1.2+Math.sin(k+i)*.035,-L*.55,.035+z),V(o*1.1-Math.sin(k*2+i)*.03,-L*.82,.02+z),V(o+Math.sin(k+i*2)*.04,-L,.0+z)],.027,l)}head.add(l);locks.push(l)}
+// estrella de mar en el pelo
+{const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,r=i%2?.016:.042;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+ const g=new THREE.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2}),st=mesh(g,mat(0xff5fa8,{roughness:.35}),head,-.165,.085,-.095);st.rotation.set(0,Math.PI+1.0,.25);
+ for(const[a,b]of[[0,0],[0,.02],[.018,.006],[-.018,.006],[.011,-.016],[-.011,-.016]])mesh(ball,0xfff0f6,st,a,b,.016,.0042,.0042,.003)}
+// gafas de buceo
+const blue=mat(0x1f55d6,{roughness:.28,metalness:.15,envMapIntensity:1}),navy=mat(0x14245c,{roughness:.55}),orange=mat(0xff6a13,{roughness:.35,emissive:lin(0x401500)});
+const mask=G();head.add(mask);
+{const bend=v=>v*v*2.1,pts=[[0,.048],[.062,.058],[.118,.048],[.134,.008],[.118,-.038],[.072,-.054],[.034,-.042],[.016,-.014],[0,-.006],[-.016,-.014],[-.034,-.042],[-.072,-.054],[-.118,-.038],[-.134,.008],[-.118,.048],[-.062,.058]];
+ const curve=(dz,k=1)=>new THREE.CatmullRomCurve3(pts.map(([a,b])=>V(a*k,b*k,bend(a)+dz)),true);
+ mesh(new THREE.TubeGeometry(curve(.014,.98),72,.016,10,true),navy,mask);
+ mesh(new THREE.TubeGeometry(curve(-.006),72,.0105,10,true),blue,mask);
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0,.049,-.008),V(0,-.004,-.008)]),4,.006,8),blue,mask);
+ const sh=new THREE.Shape(curve(0).getPoints(80).map(p=>new THREE.Vector2(p.x,p.y))),g=new THREE.ShapeGeometry(sh,1),q=g.attributes.position;
+ // cristal: abanico subdividido para que siga la curva
+ const P=curve(0).getPoints(80),vs=[],ix=[];for(let r=0;r<=6;r++)for(let i=0;i<=80;i++){const a=P[i],X=a.x*r/6,Y=.008+(a.y-.008)*r/6;vs.push(X,Y,bend(X)-.008)}
+ for(let r=0;r<6;r++)for(let i=0;i<80;i++){const a=r*81+i,b=a+81;ix.push(a,b,a+1,b,b+1,a+1)}
+ const gl=new THREE.BufferGeometry();gl.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));gl.setIndex(ix);gl.computeVertexNormals();
+ mesh(gl,new THREE.MeshStandardMaterial({color:lin(0x9fe6ff),transparent:true,opacity:.17,roughness:.05,metalness:.2,side:THREE.DoubleSide,depthWrite:false}),mask);
+ for(const[a,b,w]of[[.085,.022,.008],[.072,.0,.0045]])mesh(box,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.65,depthWrite:false}),mask,a,b,bend(a)-.012,w,.045,.001).rotation.z=-.6;
+ for(const s of[-1,1])mesh(box,blue,mask,s*.14,.008,.042,.022,.032,.022)}
+const strapSwim=G(),strapLand=G();head.add(strapSwim,strapLand);
+for(const[g,pts]of[[strapSwim,[[.142,0,-.118],[.19,.005,-.02],[.168,.012,.13],[0,.016,.212],[-.168,.012,.13],[-.19,.005,-.02],[-.142,0,-.118]]],[strapLand,[[.132,.15,-.19],[.2,.145,-.088],[.208,.112,.064],[.14,.088,.202],[0,.078,.236],[-.14,.088,.202],[-.208,.112,.064],[-.2,.145,-.088],[-.132,.15,-.19]]]]){
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>V(...a))),64,.011,8),navy,g)}
+// tubo: en tierra cuelga al lado de la cara; en el agua va a la boca
+const tubeSet=pts=>{const g=G(),c=new THREE.CatmullRomCurve3(pts.map(a=>V(...a)));head.add(g);
+ mesh(new THREE.TubeGeometry(c,44,.02,12),blue,g);
+ const m=c.getPointAt(0),t=c.getTangentAt(0),mp=mesh(ball,navy,g,m.x,m.y,m.z,.03,.036,.022);mp.quaternion.setFromUnitVectors(V(0,1,0),t);
+ const e=c.getPointAt(1);mesh(cyl,orange,g,e.x,e.y+.03,e.z,.027,.075,.027);mesh(cyl,navy,g,e.x,e.y+.069,e.z,.03,.012,.03);mesh(cyl,navy,g,e.x,e.y-.012,e.z,.024,.012,.024);
+ mesh(new THREE.TorusGeometry(.024,.007,8,16),orange,g,.208,.04,.0).rotation.x=Math.PI/2;return g};
+const tubeLand=tubeSet([[.115,-.15,-.13],[.17,-.155,-.085],[.212,-.08,-.03],[.212,.04,0],[.205,.2,.035],[.2,.34,.055]]);
+const tubeSwim=tubeSet([[0,-.08,-.172],[.075,-.105,-.165],[.175,-.08,-.095],[.212,.04,0],[.205,.2,.035],[.2,.34,.055]]);
 const legs=[-1,1].map(s=>{const hip=G();hip.position.set(s*.095,-.2,0);bodyG.add(hip);limb(hip,skin,.09,.065,.4);const knee=G();knee.position.y=-.4;hip.add(knee);limb(knee,skin,.066,.045,.38);
  mesh(ball,skin,knee,0,-.43,-.045,.06,.045,.11);return{hip,knee}});
-const arms=[-1,1].map(s=>{const sh=G();sh.position.set(s*.22,.32,0);bodyG.add(sh);limb(sh,skin,.062,.048,.3);const el=G();el.position.y=-.3;sh.add(el);limb(el,skin,.048,.035,.27);mesh(ball,skin,el,0,-.31,0,.042,.052,.035);return{sh,el,s}});
+const arms=[-1,1].map(s=>{const sh=G();sh.position.set(s*.19,.305,0);bodyG.add(sh);mesh(ball,skin,bodyG,s*.163,.312,0,.056,.05,.055);limb(sh,skin,.052,.043,.3);const el=G();el.position.y=-.3;sh.add(el);limb(el,skin,.043,.03,.27);mesh(ball,skin,el,0,-.305,0,.036,.052,.026);mesh(ball,skin,el,-s*.012,-.29,-.028,.013,.03,.013).rotation.x=.5;for(let f=-1;f<=1;f++)mesh(ball,skin,el,f*.018,-.352,0,.011,.026,.012);return{sh,el,s}});
 const gopro=G();gopro.position.set(0,-.36,-.04);arms[1].el.add(gopro);mesh(box,0x15161a,gopro,0,0,0,.14,.1,.07);mesh(cyl,0x66d9ff,gopro,.025,0,-.045,.032,.025,.032).rotation.x=Math.PI/2;mesh(ball,0xff3b30,gopro,-.045,.055,0,.012,.012,.012);
-const mask=G();head.add(mask);
-for(const s of[-1,1])mesh(new THREE.TorusGeometry(.05,.013,8,20),pink,mask,s*.058,0,0);
-mesh(box,pink,mask,0,0,0,.03,.018,.018);
-const tube=new THREE.CatmullRomCurve3([V(0,-.075,-.175),V(.11,-.1,-.17),V(.2,-.05,-.08),V(.215,.1,0),V(.215,.36,.03)]);
-mesh(new THREE.TubeGeometry(tube,30,.022,10),0xffc21f,head);mesh(cyl,0xff5a1f,head,.215,.385,.03,.028,.06,.028);
 sara.traverse(o=>{if(o.isMesh)o.castShadow=true});
 // Modelos realistas. Cabeza hacia -z. Usan los helpers del juego (tex, mat, bump, lin, V, G)
 const K=(k,t)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const p0=k[Math.max(0,i-2)],p1=k[i-1],p2=k[i],p3=k[Math.min(k.length-1,i+1)],u=(t-p1[0])/(p2[0]-p1[0]),m1=(p2[1]-p0[1])/(p2[0]-p0[0])*(p2[0]-p1[0]),m2=(p3[1]-p1[1])/(p3[0]-p1[0])*(p2[0]-p1[0]),a=u*u,b=a*u;return(2*b-3*a+1)*p1[1]+(b-2*a+u)*m1+(-2*b+3*a)*p2[1]+(b-a)*m2}return k[k.length-1][1]};
@@ -593,7 +685,7 @@ function ground(x,z){
  return null}
 const swimMaxZ=x=>x<-1.5?-11.8:STAIRS.some(s=>Math.abs(x-s)<1.3)?-2.4:-4;
 function setMode(m){mode=m;document.body.classList.toggle('walk',m==='walk');sw(false);$('swim').textContent=m==='walk'?'ANDAR':'NADAR';
- mask.position.set(0,m==='swim'?.025:.13,m==='swim'?-.18:-.165)}
+ {const w=m==='swim';mask.position.set(0,w?.012:.18,w?-.182:-.222);mask.rotation.x=w?0:.85;mask.scale.setScalar(w?1:.94);strapSwim.visible=w;strapLand.visible=!w;tubeSwim.visible=w;tubeLand.visible=!w}}
 function splash(){bubbles.forEach((b,i)=>{if(i<40)b.position.set(pos.x+rnd(-1,1),rnd(-2.5,-.2),pos.z+rnd(-1,1))})}
 let trans=1;const fromP=V(0,0,0),fromQ=new THREE.Quaternion(),toQ=new THREE.Quaternion();
 function dive(){fromP.copy(sara.position);fromQ.copy(sara.quaternion);trans=0;setMode('swim');pos.y=Math.min(pos.y,-1.3);pitch=-.25;air=100;speed=1.5;splash();say('¡Al agua! Mantén NADAR para avanzar.',3)}
@@ -625,12 +717,12 @@ function shoot(){if(!playing||mode!=='swim')return;const t=target();
  if(!old||t.score>old.score){photos[n]={img:o.toDataURL('image/jpeg',.75),score:t.score};save()}
  count();say(`${n}: ${t.score} puntos ${t.score>80?'⭐ ¡Fotón!':old?'':'¡Nueva!'}`,3);
  const pr_=rewards();if(pr_)setTimeout(()=>showPrize(pr_),900);
- if(!old&&got()===5)setTimeout(()=>{playing=false;sw(false);$('end').classList.add('show')},1500)}
+ if(!old&&got()===5){const fin=()=>{if(winBusy)return setTimeout(fin,300);playing=false;sw(false);$('end').classList.add('show')};setTimeout(fin,1500)}}
 $('shot').addEventListener('pointerdown',shoot);
-function album(){playing=false;sw(false);$('cards').innerHTML=cats.map(k=>found[k.key]?`<div class="card"><img alt="${k.name}" src="${found[k.key]}"><b>${k.name} 🐱</b><span>${k.fact}</span></div>`:`<div class="card no"><b>???</b><span>Una gatita escondida en tierra.</span></div>`).join('')+animals.map(a=>{const p=photos[a.name];return p?`<div class="card"><img alt="${a.name}" src="${p.img}"><b>${a.name} · ${p.score} pts</b><span>${a.fact}</span></div>`:`<div class="card no"><b>???</b><span>${a.name==='Angelote'?'Pista: mira bien la arena.':a.name==='Caballito de mar'?'Pista: busca entre las algas altas.':'Todavía sin foto.'}</span></div>`}).join('');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>🐚 Conchas ${shellsGot.length}/10</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+conchas.map(k=>shellsGot.includes(k.i)?`<div><img alt="${k.name}" src="${shellPic(k.i)}" style="width:100%;border-radius:10px"><b style="display:block">${k.name}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${k.hint}</span></div>`).join('')+'</div></div>');$('end').classList.remove('show');$('album').classList.add('show')}
+function album(){playing=false;sw(false);$('cards').innerHTML=cats.map(k=>found[k.key]?`<div class="card"><img alt="${k.name}" src="${found[k.key]}"><b>${k.name} 🐱</b><span>${k.fact}</span></div>`:`<div class="card no"><b>???</b><span>Una gatita escondida en tierra.</span></div>`).join('')+animals.map(a=>{const p=photos[a.name];return p?`<div class="card"><img alt="${a.name}" src="${p.img}"><b>${a.name} · ${p.score} pts</b><span>${a.fact}</span></div>`:`<div class="card no"><b>???</b><span>${a.name==='Angelote'?'Pista: mira bien la arena.':a.name==='Caballito de mar'?'Pista: busca entre las algas altas.':'Todavía sin foto.'}</span></div>`}).join('');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>🐚 Conchas ${shellsGot.length}/10</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+conchas.map(k=>shellsGot.includes(k.i)?`<div><img alt="${k.name}" src="${shellPic(k.i)}" style="width:100%;border-radius:10px"><b style="display:block">${k.name}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${k.hint}</span></div>`).join('')+'</div></div>');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>👙 Bañadores ${ropa.own.length-1}/4</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+SUITS.map(([n,how],i)=>!i?'':ropa.own.includes(i)?`<div><img alt="${n}" src="${pics[i].toDataURL()}" style="width:100%;border-radius:10px"><b style="display:block">${n}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${how}</span></div>`).join('')+'</div></div>');if(selfies.length)$('cards').insertAdjacentHTML('afterbegin',`<div class="card no" style="grid-column:1/-1;width:100%;padding:12px"><b>🤳 Tus selfies</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+selfies.map(u=>`<img class="selfie" alt="Selfie de Sara" src="${u}">`).join('')+'</div></div>');$('end').classList.remove('show');$('album').classList.add('show')}
 $('albumBtn').onclick=album;$('see').onclick=album;
 $('close').onclick=()=>{$('album').classList.remove('show');playing=true};
-let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';photos={};save();found={};saveCats();placeCats();shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
+let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
 
 // barco hundido, cofre, vestuario y bañadores (usa los helpers del juego)
 const woodS=(tone,growth)=>{const t=tex(512,256,(x,w,h)=>{x.fillStyle=tone;x.fillRect(0,0,w,h);for(let k=0;k<90;k++){x.strokeStyle=k%2?'#24140a88':'#b08a6444';x.lineWidth=rr(.8,3);const y=rr(0,h);x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y+rr(-9,9),w*.6,y+rr(-9,9),w,y+rr(-5,5));x.stroke()}
@@ -719,10 +811,39 @@ const pics=designs.map(t=>{const c=document.createElement('canvas');c.width=360;
  x.strokeStyle='#fff';x.lineWidth=7;x.lineJoin='round';x.stroke(P);x.font='900 52px sans-serif';x.textAlign='center';x.lineWidth=9;x.strokeStyle='#123a55';x.strokeText('SARA',180,180);x.fillStyle='#fff';x.fillText('SARA',180,180);return c});
 let rev=null;
 const prize=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.4),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,fog:false,toneMapped:false,depthTest:false}));m.renderOrder=10;m.visible=false;scene.add(m);return m})();
-function showPrize(i){showCard('🎉 ¡Has encontrado un bañador nuevo!',pics[i].toDataURL(),'Bañador '+SUITS[i][0],'Ve al vestuario, junto a los coches, para ponértelo.')}
+function showPrize(i){showCard('🎉 ¡Bañador nuevo!',pics[i].toDataURL(),'Bañador '+SUITS[i][0],'¡Póntelo en el vestuario, junto a los coches!',true)}
 let ropa={own:[0],wear:0};try{const d=JSON.parse(localStorage.getItem('sara-ropa'));if(d&&d.own)ropa=d}catch(e){}
-const saveRopa=()=>{try{localStorage.setItem('sara-ropa',JSON.stringify(ropa))}catch(e){}};
+const saveRopa=()=>{counters();try{localStorage.setItem('sara-ropa',JSON.stringify(ropa))}catch(e){}};
 function wear(i){ropa.wear=i;suit.map=designs[i];suit.color.set(0xffffff);suit.needsUpdate=true;saveRopa()}
+// espejo del vestuario y selfies
+let posing=null,poseT=0;
+function startPose(kind){posing=kind;poseT=0;playing=false;sw(false);trans=1;document.body.classList.add('pose');
+ if(kind==='mirror')cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.25,innerWidth,innerHeight);
+ else{$('selfiebar').classList.add('on');$('selfieimg').style.display='none';$('selfiehint').textContent=''}}
+function endPose(){posing=null;document.body.classList.remove('pose');$('selfiebar').classList.remove('on');cam.clearViewOffset();arms.forEach(a=>a.el.rotation.z=0)}
+function posado(dt){if(!posing)return;poseT+=dt;
+ const mirror=posing==='mirror',water=mode==='swim',face=mirror?0:yaw,fx=-Math.sin(face),fz=-Math.cos(face);
+ bodyG.rotation.x=0;head.rotation.x=0;bodyG.position.y=.91+Math.sin(poseT*2.4)*.008;
+ legs.forEach((l,i)=>{const k=water?Math.sin(poseT*3+i*Math.PI):0;l.hip.rotation.x=k*.25;l.knee.rotation.x=water?-.2-Math.max(0,-k)*.3:-.02});
+ arms.forEach(a=>{a.sh.rotation.set(0,0,a.s*.22);a.el.rotation.set(.15,0,0)});
+ {const a=arms[0];a.sh.rotation.set(.25,0,a.s*2.25);a.el.rotation.set(.1,0,a.s*(.45+Math.sin(poseT*7)*(mirror?.12:.4)))}
+ locks.forEach((l,i)=>l.rotation.set(-.12,0,(i-2)*.07+Math.sin(poseT*2+i*2)*.05));
+ const base=water?pos.y-1.05:pos.y;
+ sara.position.set(pos.x,base,pos.z);sara.rotation.set(0,face+(mirror?Math.sin(poseT*.8)*.75:Math.sin(poseT*.9)*.12),0);sara.visible=true;
+ const d=mirror?4.1:2.5,cy=base+1.15;
+ cam.position.set(pos.x+fx*d,cy+.25,pos.z+fz*d);camL.set(pos.x,cy,pos.z);
+ if(water){cam.position.y=up_?.55:Math.max(floorY(cam.position.x,cam.position.z)+.4,Math.min(-.28,cam.position.y));if(up_)camL.y=Math.max(camL.y,-.05)}}
+let selfies=[];try{selfies=JSON.parse(localStorage.getItem('sara-selfies'))||[]}catch(e){}
+function takeSelfie(){renderer.render(scene,cam);const src=$('c'),out=document.createElement('canvas');out.width=480;out.height=600;const h=src.height*.62,w=Math.min(src.width,h*.8),hh=w/.8;
+ out.getContext('2d').drawImage(src,(src.width-w)/2,(src.height-hh)/2,w,hh,0,0,480,600);const url=out.toDataURL('image/jpeg',.82);
+ selfies=[url,...selfies].slice(0,4);try{localStorage.setItem('sara-selfies',JSON.stringify(selfies))}catch(e){}
+ $('selfieimg').src=url;$('selfieimg').style.display='block';$('selfiehint').textContent='¡Guapa! Mantén el dedo sobre la foto para guardarla. También está en el álbum.';
+ $('flash').style.transition='none';$('flash').style.opacity=.9;setTimeout(()=>{$('flash').style.transition='opacity .4s';$('flash').style.opacity=0},60);jingle(false)}
+$('selfie').onclick=()=>{if(playing&&!jump)startPose('selfie')};
+$('selfieshot').onclick=takeSelfie;
+$('selfieback').onclick=()=>{endPose();playing=true};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='d'&&!e.repeat){if(posing==='selfie')$('selfieback').click();else $('selfie').click()}else if(posing==='selfie'){if(k==='a'&&!e.repeat)takeSelfie();if(k==='escape')$('selfieback').click()}});
+function counters(){if(!window.sReady)return;$('scount').textContent=shellsGot.length+'/10';$('ccount').textContent=cats.filter(k=>found[k.key]).length+'/2';$('bcount').textContent=(ropa.own.length-1)+'/4'}
 function unlock(i){if(ropa.own.includes(i))return false;ropa.own.push(i);saveRopa();return true}
 function rewards(){let n=0;if(got()>=3&&unlock(2))n=2;if(got()>=5&&unlock(3))n=3;return n}
 wear(ropa.wear);
@@ -852,7 +973,7 @@ function lagarto(){const g=new THREE.Group(),mt=new THREE.MeshStandardMaterial({
 return{cat,lagarto}})();
 const cats=[{key:'noa',name:'Noa',spot:V(-38,2,6),rest:'sit',fact:'Curiosa y tricolor, con una manchita en la nariz.'},{key:'mia',name:'Mia',spot:V(47.2,2.4,12),rest:'lie',fact:'La cazadora de lagartos, con su collar rosa.'}];
 let found={};try{found=JSON.parse(localStorage.getItem('sara-gatas'))||{}}catch(e){}
-const saveCats=()=>{try{localStorage.setItem('sara-gatas',JSON.stringify(found))}catch(e){}};
+const saveCats=()=>{counters();try{localStorage.setItem('sara-gatas',JSON.stringify(found))}catch(e){}};
 for(const k of cats){k.g=new THREE.Group();scene.add(k.g);k.m={};for(const pose of[...new Set([k.rest,'sit','stand'])]){const q=GATAS.cat(k.key,pose);q.visible=false;k.g.add(q);k.m[pose]=q}
  if(k.key==='mia'){const l=GATAS.lagarto(),H=k.m.stand.userData.H;l.position.set(H[0],H[1]-.092,H[2]+.15);k.m.stand.add(l)}
  k.g.scale.setScalar(.6);k.idle=9}
@@ -943,7 +1064,7 @@ return{SHELLS,pulpo,collar}})();
 const SPOTS=[[-7,-17.3,'Cerca de las escaleras, donde empieza la arena.'],[13,-23,'Entre las algas, a la derecha.'],[31,-15,'Muy a la derecha, no lejos de la orilla.'],[-25,-31,'A la izquierda, a media distancia.'],[-52,-22,'Muy a la izquierda, cerca de la costa.'],[2,-44,'Mar adentro, todo recto.'],[25,-52,'Mar adentro, hacia la derecha.'],[-12,-66,'Lejos, donde el agua se vuelve azul oscuro.'],[-34,-63,'Cerca del barco hundido.'],[-55,-56,'Busca al pulpo, lejos y a la izquierda.']];
 let shellsGot=[];try{shellsGot=JSON.parse(localStorage.getItem('sara-conchas'))||[]}catch(e){}
 let joyas={pulsera:false,collar:false};try{joyas=JSON.parse(localStorage.getItem('sara-joyas'))||joyas}catch(e){}
-const saveShells=()=>{try{localStorage.setItem('sara-conchas',JSON.stringify(shellsGot));localStorage.setItem('sara-joyas',JSON.stringify(joyas))}catch(e){}};
+const saveShells=()=>{counters();try{localStorage.setItem('sara-conchas',JSON.stringify(shellsGot));localStorage.setItem('sara-joyas',JSON.stringify(joyas))}catch(e){}};
 const glintT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);for(let i=0;i<4;i++){x.rotate(Math.PI/2);const g=x.createLinearGradient(0,0,30,0);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');x.fillStyle=g;x.beginPath();x.moveTo(0,-3);x.lineTo(30,0);x.lineTo(0,3);x.fill()}return new THREE.CanvasTexture(c)})();
 const conchas=SPOTS.map(([x,z,hint],i)=>{const[name,fact,make]=CONCHAS.SHELLS[i],y=floorY(x,z),g=G(),m=make();g.position.set(x,y+.3,z);m.scale.setScalar(.55);i===2?m.rotation.set(.75,.45,.1):m.rotation.set(-.8,i*1.7,.2);g.add(m);scene.add(g);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glintT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set(x+.2,y+.75,z);scene.add(sp);return{i,name,fact,hint,make,g,sp}});
@@ -956,9 +1077,9 @@ const retratos=[];function retrato(o,key,rx=-.5){if(retratos[key])return retrato
 const shellPic=i=>retrato(conchas[i].make(),i);
 // joyas puestas
 const mini=(i,sz)=>{const m=CONCHAS.SHELLS[i][2]();m.scale.setScalar(sz);return m};
-const pulsera=G();{const t=new THREE.Mesh(new THREE.TorusGeometry(.047,.009,8,28),new THREE.MeshStandardMaterial({color:lin(0x35b7c4),roughness:.2,metalness:.3}));t.rotation.x=Math.PI/2;pulsera.add(t);for(let k=0;k<5;k++){const a=k/5*6.283,m=mini([0,2,4,5,6][k],.035);m.position.set(Math.cos(a)*.056,0,Math.sin(a)*.056);m.rotation.y=-a;pulsera.add(m)}pulsera.position.y=-.23;arms[0].el.add(pulsera)}
+const pulsera=G();{const t=new THREE.Mesh(new THREE.TorusGeometry(.047,.009,8,28),new THREE.MeshStandardMaterial({color:lin(0x35b7c4),roughness:.2,metalness:.3}));t.rotation.x=Math.PI/2;pulsera.add(t);for(let k=0;k<5;k++){const a=k/5*6.283,m=mini([0,2,4,5,6][k],.046);m.position.set(Math.cos(a)*.056,0,Math.sin(a)*.056);m.rotation.y=-a;pulsera.add(m)}pulsera.position.y=-.23;arms[0].el.add(pulsera)}
 const gargantilla=G();{const pts=[];for(let k=0;k<=40;k++){const a=k/40*6.283,f=(1-Math.cos(a))/2;pts.push(V(Math.sin(a)*.13,.45-f*.14,.085-f*.25))}const cv=new THREE.CatmullRomCurve3(pts);gargantilla.add(new THREE.Mesh(new THREE.TubeGeometry(cv,60,.008,6),new THREE.MeshStandardMaterial({color:lin(0xf4f0ea),roughness:.3})));
- for(let k=0;k<9;k++){const q=cv.getPoint(.26+k*.06),m=mini([0,1,2,3,9,5,6,7,8][k],k===4?.075:.045);m.position.copy(q);m.position.z-=.015;gargantilla.add(m)}bodyG.add(gargantilla)}
+ for(let k=0;k<9;k++){const q=cv.getPoint(.26+k*.06),m=mini([0,1,2,3,9,5,6,7,8][k],k===4?.105:.064);m.position.copy(q);m.position.z-=.015;gargantilla.add(m)}bodyG.add(gargantilla)}
 for(const o of[pulsera,gargantilla,octo,...conchas.map(k=>k.g)])o.traverse(q=>{q.castShadow=false});
 const showJoyas=()=>{pulsera.visible=joyas.pulsera;gargantilla.visible=joyas.collar};showJoyas();
 let shellT=0;
@@ -968,19 +1089,31 @@ const shellNear=()=>mode==='swim'?conchas.find(k=>!shellsGot.includes(k.i)&&pos.
 function pickShell(k){const locked=k.i===9&&shellsGot.length<9;if(locked){say(`🐙 El pulpo no la suelta: trae antes las otras 9 (llevas ${shellsGot.length}).`,4);return}
  shellsGot.push(k.i);let extra='';if(shellsGot.length===5&&!joyas.pulsera){joyas.pulsera=true;extra=' · 🎁 ¡Ganas una pulsera de conchas!'}if(shellsGot.length===10){joyas.collar=true;extra=' · 🎁 ¡Ganas el collar de conchas!'}saveShells();showJoyas();
  if(navigator.vibrate)navigator.vibrate(80);
- showCard(`🐚 ¡Concha ${shellsGot.length} de 10!`,shellPic(k.i),k.name,k.fact+extra)}
-function showCard(title,img,name,text){playing=false;sw(false);const h=$('prize').querySelectorAll('h1');h[0].textContent=title;$('prizeimg').src=img;h[1].textContent=name;$('prize').querySelector('p').textContent=text;$('prize').classList.add('show');setTimeout(()=>$('prizeok').focus(),50)}
+ showCard(`🐚 ¡Concha ${shellsGot.length} de 10!`,shellPic(k.i),k.name,k.fact+extra,!!extra)}
+// premio que aparece en grande y vuela al álbum sin parar el juego
+let winQ=[],winBusy=false,winAnim=null;
+function showCard(title,img,name,text,big){winQ.push({title,img,name,text,big});if(!winBusy)nextWin()}
+function jingle(big){if(!actx)return;try{if(actx.state==='suspended')actx.resume();(big?[523,659,784,1047,1319]:[784,988,1319]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+function confetti(){const c=$('confetti');for(let k=0;k<44;k++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=['#ffe14d','#ff5c8a','#35d0e0','#7ddc5a','#fff'][k%5];c.appendChild(e);
+ e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translate(${Math.random()*80-40}px,${innerHeight+30}px) rotate(${Math.random()*900}deg)`}],{duration:1700+Math.random()*1300,delay:Math.random()*400,easing:'cubic-bezier(.3,.3,.7,1)',fill:'both'}).onfinish=()=>e.remove()}}
+function nextWin(){const q=winQ.shift(),w=$('win');if(!q){winBusy=false;w.style.display='none';return}winBusy=true;
+ $('wintitle').textContent=q.title;$('winimg').src=q.img;$('winname').textContent=q.name;$('wintext').textContent=q.text;w.classList.toggle('xl',!!q.big);w.style.display='block';
+ jingle(q.big);if(q.big)confetti();
+ const a=$('albumBtn').getBoundingClientRect(),dx=a.left+a.width/2-innerWidth/2,dy=a.top+a.height/2-innerHeight*.4,T=q.big?4200:3000,at=x=>x/T,
+  P=(x,y,sc)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${sc})`;
+ winAnim=w.animate([{transform:P(0,30,.2),opacity:0,offset:0},{transform:P(0,0,1.1),opacity:1,offset:at(300)},{transform:P(0,0,1),opacity:1,offset:at(450)},{transform:P(0,0,1),opacity:1,offset:at(T-600),easing:'cubic-bezier(.5,-.2,.8,.6)'},{transform:P(dx,dy,.05),opacity:.3,offset:1}],{duration:T,fill:'forwards'});
+ winAnim.onfinish=()=>{$('albumBtn').animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:350});nextWin()}}
+function clearWins(){winQ=[];if(winAnim){winAnim.onfinish=null;winAnim.cancel();winAnim=null}winBusy=false;$('win').style.display='none'}
 function actNow(){if(!playing)return null;
  {const k=shellNear();if(k)return[k.i===9&&shellsGot.length<9?'🐙 HABLAR CON EL PULPO':'🐚 COGER',()=>pickShell(k)]}
  {const k=mode==='walk'&&!jump&&catNear();if(k)return['📸 FOTO A '+k.name.toUpperCase(),()=>snapCat(k)]}
  if(mode==='swim'&&!ropa.own.includes(1)&&pos.distanceTo(chest.position)<4)return['🗝️ ABRIR COFRE',()=>{unlock(1);opening=.001;playing=false;sw(false);say('✨ ¡El cofre se abre! ✨',3);const t=new THREE.CanvasTexture(pics[1]);t.encoding=THREE.sRGBEncoding;prize.material.map=t;prize.material.needsUpdate=true;rev={t:0,i:1};if(navigator.vibrate)navigator.vibrate([60,60,120])}];
  if(mode==='walk'&&!jump&&Math.hypot(pos.x-HUT.x,pos.z-11.3)<1.8)return['👙 CAMBIARSE',wardrobe];return null}
-function wardrobe(){playing=false;sw(false);
+function wardrobe(){if(posing!=='mirror')startPose('mirror');playing=false;sw(false);
  $('suits').innerHTML=SUITS.map(([n,how],i)=>{if(!ropa.own.includes(i))return`<div class="card no"><b>🔒 ${i===1?'Bañador sorpresa':n}</b><span>${how}</span></div>`;
   return`<div class="card"><img alt="" src="${pics[i].toDataURL()}"><b>${n}</b><button class="big" data-s="${i}">${ropa.wear===i?'✔ Puesto':'Ponérmelo'}</button></div>`}).join('')+[['pulsera','Pulsera de conchas','Junta 5 conchas.'],['collar','Collar de conchas','Junta las 10 conchas.']].map(([k,n,how])=>(k==='pulsera'?shellsGot.length>=5:shellsGot.length>=10)?`<div class="card"><b>🐚 ${n}</b><button class="big" data-j="${k}">${joyas[k]?(k==='pulsera'?'Quitármela':'Quitármelo'):(k==='pulsera'?'Ponérmela':'Ponérmelo')}</button></div>`:`<div class="card no"><b>🔒 ${n}</b><span>${how}</span></div>`).join('');$('closet').classList.add('show')}
 $('suits').addEventListener('click',e=>{const j=e.target.dataset.j;if(j){joyas[j]=!joyas[j];saveShells();showJoyas();wardrobe();return}const i=e.target.dataset.s;if(i===undefined)return;wear(+i);wardrobe()});
-$('prizeok').onclick=()=>{$('prize').classList.remove('show');if(!$('end').classList.contains('show'))playing=true};
-$('out').onclick=()=>{$('closet').classList.remove('show');playing=true};
+$('out').onclick=()=>{$('closet').classList.remove('show');endPose();playing=true};
 $('act').addEventListener('pointerdown',()=>{const a=actNow();if(a)a[1]()});
 $('go').onclick=()=>{$('start').classList.remove('show');playing=true;say('Explora el solárium y busca cómo entrar al mar',4)};
 let dive_=0,walkT=0,up_=false,lastCar=-1;const tmp=V(0,0,0),look=V(0,0,0),camL=V(0,2,0);let last=performance.now(),time=0;
@@ -1048,7 +1181,8 @@ function step(dt){time+=dt;
  if(rev){rev.t+=dt;const c=chest.position,u=Math.min(1,Math.max(0,(rev.t-.6)/1.4)),e=u*u*(3-2*u);
   cam.position.set(c.x+.6,c.y+2.3,c.z+3.9);camL.set(c.x,c.y+1.4,c.z);sara.visible=false;
   prize.visible=u>0;prize.position.set(c.x,c.y+.7+e*1.2,c.z);prize.scale.setScalar(.25+.75*e);prize.rotation.y=Math.sin(rev.t*2.5)*.35;
-  if(rev.t>3.2){const i=rev.i;rev=null;prize.visible=false;sara.visible=true;showPrize(i)}}
+  if(rev.t>3.2){const i=rev.i;rev=null;prize.visible=false;sara.visible=true;playing=true;showPrize(i)}}
+ posado(dt);
  cam.lookAt(camL);
  const under=cam.position.y<0;scene.background.copy(under?deep:haze);scene.fog.color.copy(scene.background);scene.fog.near=under?2.5:70;scene.fog.far=under?21:320;$('mask').style.opacity=under&&mode==='swim'?1:0;sky.visible=!under;rays.forEach(m=>m.visible=under);school.visible=motes.visible=under;motes.position.set(cam.position.x+Math.sin(time*.2),Math.min(cam.position.y,-4)+Math.sin(time*.3)*.3,cam.position.z);motes.visible=under&&cam.position.y<-2;
  $('air').firstChild.style.width=air+'%';
@@ -1057,6 +1191,7 @@ function step(dt){time+=dt;
  {const a=actNow();$('act').style.display=a?'block':'none';if(a)$('act').textContent=a[0]}
  $('up').style.display=playing&&stairNear()!==undefined?'block':'none';
  msgT-=dt;if(msgT<=0)$('msg').textContent='';
+ $('selfie').style.display=playing&&!jump?'block':'none';
  $('frame').classList.toggle('on',playing&&mode==='swim'&&!!target())}
 let fn=0,ft=0,pr=Math.min(devicePixelRatio,1.5);
 // sombras fijas: se calculan una sola vez; Sara y las gatas llevan una sombra sencilla
@@ -1070,6 +1205,6 @@ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 $('c').addEventListener('webglcontextrestored',()=>renderer.shadowMap.needsUpdate=true);
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;step(dt);blobs();renderer.render(scene,cam);
  if(raw<.2){ft+=raw;if(++fn===90){if(ft/fn>1/34&&pr>1){pr=Math.max(1,pr-.3);renderer.setPixelRatio(pr);size()}fn=ft=0}}}
-setMode('walk');cam.position.set(-24,17,-34);
+window.sReady=true;counters();setMode('walk');cam.position.set(-24,17,-34);
 requestAnimationFrame(loop);
 </script></body></html>
