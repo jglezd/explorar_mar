@@ -45,6 +45,9 @@ body.walk #jump{display:block}
 #mask{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 52% at 50% 46%,#0000 55%,#021522d9 100%)}
 body.moto #frame,body.moto #shot,body.moto #air,body.moto #airL,body.moto #jump,body.moto #hud div.pill{display:none}
 body.moto #hud{justify-content:flex-end}
+body.pool #frame,body.pool #shot,body.pool #air,body.pool #airL,body.pool #jump,body.pool #hud div.pill{display:none}
+body.pool #hud{justify-content:flex-end}
+body.dive #swim,body.dive #selfie{display:none!important}
 </style></head><body class="walk">
 <canvas id="c"></canvas><div id="mask"></div>
 <div id="hud"><div class="pill"><span id="airL">Aire</span><span id="air"><i></i></span></div><button class="pill" id="albumBtn" aria-label="Abrir el álbum"><span>📸 <span id="count">0/5</span></span><span>🐚 <span id="scount">0/10</span></span><span>🐱 <span id="ccount">0/2</span></span><span>👙 <span id="bcount">0/4</span></span></button></div>
@@ -57,7 +60,7 @@ body.moto #hud{justify-content:flex-end}
 
 <div class="screen show" id="start"><h1>Sara,<br>exploradora del mar</h1><div>
 <p>Hoy toca explorar Tabaiba. Ponte el tubo: bajo el solárium viven <b>5 animales</b>: fotografíalos a todos. 🐱 Y Mia y Noa se han escapado por ahí arriba: ¡búscalas! 🐚 Y en el fondo hay 10 conchas escondidas.</p>
-<p>🛥️ Junto a las escaleras te espera tu moto de agua.</p><p>🤳 Hazte selfies cuando quieras para lucir tus premios.</p><p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
+<p>🛥️ Junto a las escaleras te espera tu moto de agua.</p><p>🏊 En la piscina: trampolín y flamenco.</p><p>🤳 Hazte selfies cuando quieras para lucir tus premios.</p><p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
 <p id="keys">⌨️ Con teclado: mano derecha en las <b>flechas</b> para girar y moverte; mano izquierda: <b>Espacio</b> andar o nadar, <b>A</b> saltar o foto, <b>S</b> para el botón amarillo, <b>D</b> para el selfie.</p><button class="big" id="go">¡Vamos!</button></div></div>
 <div class="screen" id="closet"><h1>Vestuario</h1><div id="suits"></div><button class="big" id="out">Salir</button></div>
 
@@ -209,9 +212,9 @@ const v2=a=>a.map(q=>new THREE.Vector2(q.x,-q.z));
 function flat(m,shape,y0,y1,u){const g=new THREE.ExtrudeGeometry(shape,{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);put(g,m,0,y0,0,1,1,1,0,0,0,u)}
 const plaza=new THREE.Shape(v2([{x:-44,z:10},{x:-2,z:10},{x:-2,z:24},{x:-44,z:24}]));plaza.holes.push(new THREE.Path(v2(PTS)));
 flat(paving,plaza,-4,2,3);
-flat(M(0x8fae5a),new THREE.Shape(v2(PTS)),.3,.5,4);
+flat(M(0x8fae5a),new THREE.Shape(v2(PTS)),0,.12,4);
 const water=new THREE.ShapeGeometry(new THREE.Shape(v2(PTS)));water.rotateX(-Math.PI/2);
-mesh(water,mat(0x3fae86,{transparent:true,opacity:.82,roughness:.05,metalness:.1,envMapIntensity:1.6,normalMap:bump(tex(256,256,(x,w,h)=>grain(x,w,h,'#888',['#aaa','#666'],900,5),5,2),1.2)}),scene,0,1.45,0);
+mesh(water,mat(0x3fae86,{transparent:true,opacity:.7,roughness:.05,metalness:.1,envMapIntensity:1.6,normalMap:bump(tex(256,256,(x,w,h)=>grain(x,w,h,'#888',['#aaa','#666'],900,5),5,2),1.2)}),scene,0,1.45,0);
 for(let i=0;i<70;i++){const a=PTS[i],b=PTS[(i+1)%70],d=b.clone().sub(a),ry=Math.atan2(-d.z,d.x),x=(a.x+b.x)/2,z=(a.z+b.z)/2,L=d.length()+.15;
  put(box,0x5d6064,x,2.06,z,L,.14,.7,0,ry,0);put(box,white,x,1.62,z,L,.3,.32,0,ry,0);
  if(a.z<15.5){const n=V(d.z,0,-d.x).normalize().multiplyScalar(.55);if(n.z>0)n.negate();rail(a.clone().add(n).setY(2),b.clone().add(n).setY(2),.95,1,metal)}}
@@ -688,7 +691,7 @@ function ground(x,z){
  if(x>-43.5&&x<=-2){if(z>=-4&&z<9.8)return 2;if(z<-4&&z>-6.3&&x<-3.6)return 2-(-4-z)/.8*.35}
  return null}
 const swimMaxZ=x=>x<-1.5?-11.8:STAIRS.some(s=>Math.abs(x-s)<1.3)?-2.4:-4;
-function setMode(m){mode=m;document.body.classList.toggle('walk',m==='walk');document.body.classList.toggle('moto',m==='moto');sw(false);$('swim').textContent=m==='walk'?'ANDAR':m==='moto'?'ACELERAR':'NADAR';vest.visible=m==='moto';gopro.visible=m!=='moto';if(m!=='moto')legs.forEach(l=>l.hip.rotation.z=0);
+function setMode(m){mode=m;document.body.classList.toggle('walk',m==='walk');document.body.classList.toggle('moto',m==='moto');document.body.classList.toggle('pool',m==='pool'||m==='float'||m==='dive');document.body.classList.toggle('dive',m==='dive');sw(false);$('swim').textContent=m==='walk'?'ANDAR':m==='moto'?'ACELERAR':m==='float'?'REMAR':'NADAR';vest.visible=m==='moto';gopro.visible=m!=='moto';if(m!=='moto')legs.forEach(l=>l.hip.rotation.z=0);head.rotation.set(0,0,0);if(m==='walk')sara.visible=true;
  {const w=m==='swim';mask.position.set(0,w?.012:.18,w?-.182:-.222);mask.rotation.x=w?0:.85;mask.scale.setScalar(w?1:.94);strapSwim.visible=w;strapLand.visible=!w;tubeSwim.visible=w;tubeLand.visible=!w}}
 function splash(){bubbles.forEach((b,i)=>{if(i<40)b.position.set(pos.x+rnd(-1,1),rnd(-2.5,-.2),pos.z+rnd(-1,1))})}
 let trans=1;const fromP=V(0,0,0),fromQ=new THREE.Quaternion(),toQ=new THREE.Quaternion();
@@ -704,7 +707,7 @@ $('jump').addEventListener('pointerdown',doJump);
 $('swim').addEventListener('pointerdown',e=>{$('swim').setPointerCapture(e.pointerId);sw(true)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('swim').addEventListener(n,()=>sw(false)));
 const tap=id=>{const b=$(id);if(getComputedStyle(b).display!=='none')b.dispatchEvent(new Event('pointerdown'))};
-addEventListener('keydown',e=>{keys[e.key]=1;const k=e.key.toLowerCase();if(k===' '&&playing){e.preventDefault();if(document.activeElement)document.activeElement.blur()}
+addEventListener('keydown',e=>{keys[e.key]=1;const k=e.key.toLowerCase();if(k==='a'&&!e.repeat&&playing&&mode==='dive'){leap();return}if(k===' '&&playing){e.preventDefault();if(document.activeElement)document.activeElement.blur()}
  if(e.repeat||e.ctrlKey||e.metaKey)return;if(k==='a'){if(mode==='swim')shoot();else doJump()}if(k==='s'&&playing){tap('act');tap('up')}});addEventListener('keyup',e=>keys[e.key]=0);
 addEventListener('contextmenu',e=>e.preventDefault());
 const v=new THREE.Vector3();
@@ -726,7 +729,7 @@ $('shot').addEventListener('pointerdown',shoot);
 function album(){playing=false;sw(false);$('cards').innerHTML=cats.map(k=>found[k.key]?`<div class="card"><img alt="${k.name}" src="${found[k.key]}"><b>${k.name} 🐱</b><span>${k.fact}</span></div>`:`<div class="card no"><b>???</b><span>Una gatita escondida en tierra.</span></div>`).join('')+animals.map(a=>{const p=photos[a.name];return p?`<div class="card"><img alt="${a.name}" src="${p.img}"><b>${a.name} · ${p.score} pts</b><span>${a.fact}</span></div>`:`<div class="card no"><b>???</b><span>${a.name==='Angelote'?'Pista: mira bien la arena.':a.name==='Caballito de mar'?'Pista: busca entre las algas altas.':'Todavía sin foto.'}</span></div>`}).join('');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>🐚 Conchas ${shellsGot.length}/10</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+conchas.map(k=>shellsGot.includes(k.i)?`<div><img alt="${k.name}" src="${shellPic(k.i)}" style="width:100%;border-radius:10px"><b style="display:block">${k.name}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${k.hint}</span></div>`).join('')+'</div></div>');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>👙 Bañadores ${ropa.own.length-1}/4</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+SUITS.map(([n,how],i)=>!i?'':ropa.own.includes(i)?`<div><img alt="${n}" src="${pics[i].toDataURL()}" style="width:100%;border-radius:10px"><b style="display:block">${n}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${how}</span></div>`).join('')+'</div></div>');if(selfies.length)$('cards').insertAdjacentHTML('afterbegin',`<div class="card no" style="grid-column:1/-1;width:100%;padding:12px"><b>🤳 Tus selfies</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+selfies.map(u=>`<img class="selfie" alt="Selfie de Sara" src="${u}">`).join('')+'</div></div>');$('end').classList.remove('show');$('album').classList.add('show')}
 $('albumBtn').onclick=album;$('see').onclick=album;
 $('close').onclick=()=>{$('album').classList.remove('show');playing=true};
-let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();if(mode!=='moto')placeMoto();shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
+let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();if(mode!=='moto')placeMoto();best=0;try{localStorage.removeItem('sara-salto')}catch(e){}shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
 
 // barco hundido, cofre, vestuario y bañadores (usa los helpers del juego)
 const woodS=(tone,growth)=>{const t=tex(512,256,(x,w,h)=>{x.fillStyle=tone;x.fillRect(0,0,w,h);for(let k=0;k<90;k++){x.strokeStyle=k%2?'#24140a88':'#b08a6444';x.lineWidth=rr(.8,3);const y=rr(0,h);x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y+rr(-9,9),w*.6,y+rr(-9,9),w,y+rr(-5,5));x.stroke()}
@@ -826,6 +829,9 @@ function startPose(kind){posing=kind;poseT=0;playing=false;sw(false);trans=1;doc
  else{$('selfiebar').classList.add('on');$('selfieimg').style.display='none';$('selfiehint').textContent=''}}
 function endPose(){posing=null;head.rotation.z=0;document.body.classList.remove('pose');$('selfiebar').classList.remove('on');cam.clearViewOffset();arms.forEach(a=>a.el.rotation.z=0)}
 function posado(dt){if(!posing)return;poseT+=dt;
+ if(posing==='selfie'&&(mode==='pool'||mode==='float')){const fl=mode==='float',a=yaw-(fl?.8:0),d=fl?3.3:2.3,w=arms[0];
+  w.sh.rotation.set(.25,0,w.s*2.25);w.el.rotation.set(.1,0,w.s*(.45+Math.sin(poseT*7)*.4));head.rotation.z=Math.sin(poseT*1.5)*.08;
+  cam.position.set(pos.x-Math.sin(a)*d,fl?3.1:2.5,pos.z-Math.cos(a)*d);camL.set(pos.x,fl?2.05:1.8,pos.z);return}
  if(mode==='moto'){mv=0;const a=yaw-.75,x=pos.x-Math.sin(a)*2.7,z=pos.z-Math.cos(a)*2.7,w=arms[0];   // sentada en la moto, saludando
   head.rotation.set(0,0,Math.sin(poseT*1.5)*.08);bodyG.rotation.x=-.08;
   w.sh.rotation.set(.25,0,w.s*2.25);w.el.rotation.set(.1,0,w.s*(.45+Math.sin(poseT*7)*.4));
@@ -1114,7 +1120,12 @@ function nextWin(){const q=winQ.shift(),w=$('win');if(!q){winBusy=false;w.style.
 function clearWins(){winQ=[];if(winAnim){winAnim.onfinish=null;winAnim.cancel();winAnim=null}winBusy=false;$('win').style.display='none'}
 function actNow(){if(!playing)return null;
  if(mode==='moto')return['🌊 BAJAR DE LA MOTO',getOff];
+ if(mode==='dive')return bomb&&bomb.phase==='board'&&bomb.go===null&&bomb.t>.9?['💥 ¡SALTA!',leap]:null;
+ if(mode==='float')return['🏊 BAJAR',()=>{setMode('pool');chof(pos.x,WL,pos.z,14,2)}];
+ if(mode==='pool')return Math.hypot(pos.x-flam.position.x,pos.z-flam.position.z)<2.1?['🦩 SUBIR AL FLAMENCO',()=>{pos.x=flam.position.x;pos.z=flam.position.z;yaw=flam.userData.yaw;setMode('float');speed=0;say('🦩 ¡A relajarse! Prueba a hacerte un selfie.',3)}]:['🪜 SALIR DE LA PISCINA',exitPool];
+ if(atBoard())return['🤸 TIRARSE EN BOMBA',startBomb];
  if(motoNear())return['🛥️ SUBIR A LA MOTO',ride];
+ if(poolEdge()&&!catNear())return['🏊 METERSE EN LA PISCINA',enterPool];
  {const k=shellNear();if(k)return[k.i===9&&shellsGot.length<9?'🐙 HABLAR CON EL PULPO':'🐚 COGER',()=>pickShell(k)]}
  {const k=mode==='walk'&&!jump&&catNear();if(k)return['📸 FOTO A '+k.name.toUpperCase(),()=>snapCat(k)]}
  if(mode==='swim'&&!ropa.own.includes(1)&&pos.distanceTo(chest.position)<4)return['🗝️ ABRIR COFRE',()=>{unlock(1);opening=.001;playing=false;sw(false);say('✨ ¡El cofre se abre! ✨',3);const t=new THREE.CanvasTexture(pics[1]);t.encoding=THREE.sRGBEncoding;prize.material.map=t;prize.material.needsUpdate=true;rev={t:0,i:1};if(navigator.vibrate)navigator.vibrate([60,60,120])}];
@@ -1201,6 +1212,94 @@ function motoPose(ix){const k=Math.min(1,mv/11);
  legs.forEach((l,i)=>{const s=i?1:-1;l.hip.rotation.set(1.38,0,s*.3);l.knee.rotation.x=-1.25});
  arms.forEach(a=>{a.sh.rotation.set(1.05+.12*k,0,a.s*.1);a.el.rotation.set(.3,0,0)});
  locks.forEach((l,i)=>l.rotation.set(-.15-k*.9+Math.sin(time*11+i)*.08*k,0,(i-2)*.07))}
+// ---- la piscina: trampolín, jueces y flamenco ----
+const WL=1.45,DIVE={bx:-2.5,tx:-6.9,z:15.6,y:2.85},LAND=V(-10,WL,15.6);
+const poolOk=(x,z)=>[[0,0],[.55,0],[-.55,0],[0,.55],[0,-.55]].every(([a,b])=>inPool(x+a,z+b));
+const solo=o=>{o.traverse(q=>{q.castShadow=false});return o};
+// trampolín
+const board=G();board.position.set(DIVE.bx,DIVE.y,DIVE.z);scene.add(board);
+{const blue=mat(0x1f8fe0,{roughness:.35}),white=mat(0xf4f6f8,{roughness:.4}),steel=mat(0xc9d2da,{roughness:.25,metalness:.8}),L=DIVE.bx-DIVE.tx;
+ const geo=new THREE.BoxGeometry(L,.1,.85,24,1,1);geo.translate(-L/2,-.06,0);const P=geo.attributes.position,y0=Float32Array.from({length:P.count},(_,i)=>P.getY(i));mesh(geo,blue,board).frustumCulled=false;
+ const stripes=[...Array(7)].map((_,i)=>mesh(box,white,board,-L+.25+i*.3,-.005,0,.1,.02,.8));
+ board.userData.bend=d=>{for(let i=0;i<P.count;i++){const u=-P.getX(i)/L;P.setY(i,y0[i]+d*u*u)}P.needsUpdate=true;geo.computeVertexNormals();for(const q of stripes){const u=-q.position.x/L;q.position.y=-.005+d*u*u;q.rotation.z=-2*d*u/L}};
+ const base=G();base.position.set(DIVE.bx,2,DIVE.z);scene.add(base);
+ for(const z of[-.42,.42]){mesh(cyl,steel,base,0,.4,z,.07,.85,.07);mesh(cyl,steel,base,-1.1,.38,z,.07,.8,.07);mesh(cyl,steel,base,.75,.42,z,.035,.95,.035).rotation.z=.55}
+ for(let i=0;i<3;i++)mesh(box,steel,base,.98-i*.2,.18+i*.28,0,.24,.06,.8);solo(board);solo(base)}
+// flamenco hinchable
+const flam=G();scene.add(flam);
+{const pink=mat(0xff6fae,{roughness:.22,emissive:lin(0x2a0512)}),deep=mat(0xff4090,{roughness:.25});
+ const ring=mesh(new THREE.TorusGeometry(.78,.27,18,44),pink,flam,0,.13,0);ring.rotation.x=Math.PI/2;ring.scale.set(.9,1.12,1);
+ const c=new THREE.CatmullRomCurve3([V(0,.18,-.85),V(0,.55,-1.12),V(0,1,-.98),V(0,1.35,-.9),V(0,1.55,-1.08),V(0,1.5,-1.27)]);mesh(new THREE.TubeGeometry(c,40,.14,14),pink,flam);
+ mesh(ball,pink,flam,0,1.51,-1.27,.19,.18,.22);mesh(ball,0xfff3f8,flam,0,1.45,-1.47,.1,.09,.16);mesh(ball,0x222228,flam,0,1.38,-1.59,.07,.07,.11).rotation.x=.5;
+ for(const s of[-1,1]){mesh(ball,0x15151c,flam,s*.15,1.57,-1.37,.035,.04,.03);const w=mesh(ball,deep,flam,s*.82,.3,.2,.14,.22,.62);w.rotation.z=s*.35}
+ for(const[a,b]of[[0,.5],[-.14,.38],[.14,.38]])mesh(ball,deep,flam,a,b,1.02,.09,.2,.28).rotation.x=.6;solo(flam)}
+flam.position.set(-19.5,WL,16);flam.userData.yaw=-1.1;
+// salpicaduras
+const drops=[...Array(110)].map(()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:foamT,transparent:true,depthWrite:false}));m.visible=false;m.renderOrder=4;scene.add(m);return{m,v:V(0,0,0),life:0}});let dropI=0;
+function chof(x,y,z,n,pw){for(let i=0;i<n;i++){const d=drops[dropI=(dropI+1)%drops.length],a=Math.random()*6.283,r=Math.random()*pw*.5;d.life=1;d.m.visible=true;d.m.position.set(x+Math.cos(a)*.3,y,z+Math.sin(a)*.3);d.v.set(Math.cos(a)*r,1.5+Math.random()*pw,Math.sin(a)*r)}}
+// jueces: Mia y Noa con sus carteles
+const judges=G();judges.visible=false;scene.add(judges);
+const cards=['noa','mia'].map((key,i)=>{const g=G();g.position.set(-12.25+i*1.6,2,20.7);judges.add(g);const q=GATAS.cat(key,'sit');q.scale.multiplyScalar(1.7);q.rotation.y=Math.PI;g.add(q);
+ const c=document.createElement('canvas');c.width=c.height=128;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ const card=new THREE.Mesh(new THREE.PlaneGeometry(.82,.82),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));card.rotation.y=Math.PI;card.position.set(0,.5,-.85);g.add(card);solo(g);
+ return{key,g,card,draw:n=>{const x=c.getContext('2d');x.fillStyle='#ffe14d';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.fillRect(9,9,110,110);x.fillStyle='#032a40';x.font='900 84px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,64,70);t.needsUpdate=true}}});
+let best=0;try{best=+localStorage.getItem('sara-salto')||0}catch(e){}
+let bomb=null;
+const inWater=()=>mode==='pool'||mode==='float';
+function toPool(x,z,msg){setMode('pool');sara.visible=true;trans=1;pos.set(x,WL,z);speed=0;pitch=0;chof(x,WL,z,18,2);splash();if(msg)say(msg,3.5)}
+function enterPool(){let p=null;for(let r=.8;r<4.5&&!p;r+=.3)for(let k=0;k<20;k++){const a=k/20*6.283,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r;if(poolOk(x,z)){p=[x,z];yaw=Math.atan2(pos.x-x,pos.z-z);break}}
+ if(p)toPool(p[0],p[1],'🏊 ¡Al agua! Mantén NADAR.')}
+function exitSpot(){for(let r=.6;r<9;r+=.25)for(let k=0;k<24;k++){const a=k/24*6.283,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r;if(x<-2.2&&ground(x,z)===2)return[x,z]}return null}
+function exitPool(){const p=exitSpot();if(!p)return;pos.set(p[0],2,p[1]);setMode('walk');say('¡Fuera! 💦',2)}
+const poolEdge=()=>mode==='walk'&&!jump&&[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]].some(([a,b])=>inPool(pos.x+a,pos.z+b));
+const atBoard=()=>mode==='walk'&&!jump&&Math.hypot(pos.x-(DIVE.bx+.7),pos.z-DIVE.z)<2.2;
+const TC=.55,TB=1.35,TIP=DIVE.tx+.35,U2=((DIVE.bx-TIP)/(DIVE.bx-DIVE.tx))**2,clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+document.head.insertAdjacentHTML('beforeend','<style>#meter{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 118px);width:min(300px,80vw);height:22px;border-radius:11px;background:rgba(3,30,50,.65);border:2px solid #fff;display:none;z-index:6;pointer-events:none}#meter i{position:absolute;top:0;bottom:0;left:32%;width:36%;background:#ffd23f}#meter em{position:absolute;top:0;bottom:0;left:42%;width:16%;background:#37d67a}#meter b{position:absolute;top:-6px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#fff;border:4px solid #032a40;box-sizing:border-box}#meter span{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:#fff;font:800 15px system-ui,sans-serif;text-shadow:0 1px 4px #000}</style>');
+document.body.insertAdjacentHTML('beforeend','<div id="meter"><span></span><i></i><em></em><b></b></div>');
+function startBomb(){setMode('dive');bomb={t:0,phase:'board',q:0,go:null};yaw=Math.PI/2;pitch=0;say('🤸 Coge impulso…',2)}
+function leap(){const b=bomb;if(!b||b.phase!=='board'||b.go!==null||b.t<.9)return;
+ const bt=b.t-.9,rel=Math.ceil((bt-TC)/TB)*TB+TC;b.go=rel;b.tap=bt-(rel-TC/2);b.q=clamp(1-(Math.abs(bt-(rel-TC/2))-.08)/.36);if(navigator.vibrate)navigator.vibrate(30)}
+function launch(b,over){const q=b.q;b.phase='air';b.t=over;b.dur=1.2+q*.45;b.h=1+q*1.9;b.spins=q>.93?2:q>.55?1:0;say(q>.93?'¡¡Salto perfecto!!':q>.55?'¡Muy bien!':'¡Allá voy!',1.5)}
+function poolStep(dt,go,ix,iy){
+ if(mode==='pool'||mode==='float'){const fl=mode==='float';yaw-=ix*(fl?1.2:2)*dt;const want=(go||iy<-.3)?(fl?1.1:2):0;speed+=(want-speed)*Math.min(1,dt*(fl?1.2:3));
+  const x=pos.x-Math.sin(yaw)*speed*dt,z=pos.z-Math.cos(yaw)*speed*dt;if(poolOk(x,pos.z))pos.x=x;if(poolOk(pos.x,z))pos.z=z;return}
+ const b=bomb;if(!b)return;b.t+=dt;
+ if(b.phase==='board'){const bt=b.t-.9;
+  if(bt<0){const u=b.t/.9;pos.set(DIVE.bx+.2+(TIP-DIVE.bx-.2)*u,DIVE.y,DIVE.z);board.userData.bend(-.06*u)}
+  else{const m=bt%TB;let d,up=0;if(m<TC)d=-.34*Math.sin(Math.PI*m/TC)-.06*(1-m/TC);else{const f=(m-TC)/(TB-TC);up=.6*4*f*(1-f);d=.08*Math.sin((m-TC)*24)*Math.exp(-f*4)}
+   pos.set(TIP,DIVE.y+(up?up:d*U2),DIVE.z);board.userData.bend(d);if(b.go!==null&&bt>=b.go)launch(b,bt-b.go)}}
+ else if(b.phase==='air'){const u=Math.min(1,b.t/b.dur);board.userData.bend(-.2*Math.sin(b.t*24)*Math.exp(-b.t*3));
+  pos.set(TIP+(LAND.x-TIP)*u,DIVE.y+(WL-.6-DIVE.y)*u+4*b.h*u*(1-u),DIVE.z);
+  if(u>=1){b.phase='splash';b.t=0;board.userData.bend(0);chof(LAND.x,WL,LAND.z,45+Math.round(b.q*60),3+b.q*5);splash();jingle(false);if(navigator.vibrate)navigator.vibrate([60,40,90])}}
+ else if(b.phase==='splash'){if(b.t>1.3&&!cards.some(c=>found[c.key])){bomb=null;yaw=Math.PI/2;toPool(LAND.x,LAND.z);say('💦 ¡Menudo chapuzón! Aún no hay jueces para puntuarlo…',4)}
+   else if(b.t>1.3){b.phase='score';b.t=0;judges.visible=true;cats.forEach(k=>k.g.visible=false);
+   cards.forEach(c=>c.g.visible=!!found[c.key]);b.sc=cards.map(c=>{if(!found[c.key])return null;const n=Math.max(4,Math.min(10,Math.round(4.6+b.q*5.4+(Math.random()-.5)*1.2)));c.draw('?');return n})}}
+ else{cards.filter(c=>found[c.key]).forEach((c,i)=>{const at=.9+i*.9,n=b.sc[cards.indexOf(c)];c.card.position.y=b.t>at?.75+Math.max(0,.3-(b.t-at))*.8:.5;if(b.t>at&&b.t-dt<=at){c.draw(n);jingle(false)}});
+  if(b.t>4.6){const js=b.sc.filter(v=>v!==null),tot=js.reduce((a,v)=>a+v,0),all=js.length===2,rec=all&&tot>best;if(rec){best=tot;try{localStorage.setItem('sara-salto',best)}catch(e){}}
+   bomb=null;judges.visible=false;cats.forEach(k=>k.g.visible=true);yaw=Math.PI/2;toPool(LAND.x,LAND.z);say(all?`🏅 ${tot} puntos${rec?' · ¡Nuevo récord!':` · Récord: ${best}`}`:`🏅 ${tot} puntos · Falta un juez por descubrir`,4)}}}
+function poolPose(dt){
+ const f=flam;if(mode!=='float'){f.position.y=WL+Math.sin(time*1.6)*.03;f.rotation.set(Math.sin(time*1.1)*.02,f.userData.yaw,Math.sin(time*1.4)*.025,'YXZ')}
+ for(const d of drops){if(d.life<=0)continue;d.life-=dt*.9;d.v.y-=9*dt;d.m.position.addScaledVector(d.v,dt);if(d.life<=0||d.m.position.y<WL-.2){d.life=0;d.m.visible=false;continue}const s=.2+(1-d.life)*.34;d.m.scale.set(s,s,1);d.m.material.opacity=Math.min(1,d.life*1.6)}
+ if(mode==='pool'){const mv_=speed>.3,k=Math.sin(time*(mv_?6:3));sara.position.set(pos.x,WL-1.22+Math.sin(time*2)*.03,pos.z);sara.rotation.set(mv_?-.35:0,yaw,0,'YXZ');
+  bodyG.rotation.x=0;bodyG.position.y=.91;head.rotation.set(mv_?.3:0,0,0);legs.forEach((l,i)=>{const s=i?-1:1;l.hip.rotation.x=k*.4*s;l.knee.rotation.x=-.3-Math.max(0,k*s)*.4});
+  arms.forEach(a=>{a.sh.rotation.set(mv_?1.3+Math.sin(time*5)*.5:.3,0,a.s*(mv_?.6+Math.cos(time*5)*.5:1.35+Math.sin(time*3)*.15));a.el.rotation.set(.3,0,0)})}
+ else if(mode==='float'){const y=WL+Math.sin(time*1.6)*.03;f.position.set(pos.x,y,pos.z);f.rotation.set(0,yaw,Math.sin(time*1.4)*.025,'YXZ');f.userData.yaw=yaw;
+  sara.position.set(pos.x+Math.sin(yaw)*.3,y-.34,pos.z+Math.cos(yaw)*.3);sara.rotation.set(0,yaw,0,'YXZ');bodyG.rotation.x=.38;bodyG.position.y=.91;head.rotation.set(-.3,0,0);
+  legs.forEach((l,i)=>{l.hip.rotation.x=1.45+Math.sin(time*2+i*3)*.05;l.knee.rotation.x=-.45});arms.forEach(a=>{a.sh.rotation.set(-.15,0,a.s*.95);a.el.rotation.set(.3,0,0)})}
+ else if(mode==='dive'){const b=bomb;if(!b)return;sara.visible=b.phase==='board'||b.phase==='air';
+  if(b.phase==='board'){sara.rotation.set(0,Math.PI/2,0,'YXZ');pose(b.t<.9,0);sara.position.copy(pos);const bt=b.t-.9;
+   if(bt>=0){const m=bt%TB,inC=m<TC,p=inC?m/TC:(m-TC)/(TB-TC),k=inC?Math.sin(Math.PI*p):0;
+    const hip=.75*k,knee=-1.4*k,arm=inC?(p<.5?-.8*Math.sin(Math.PI*p):-.8+3.4*ease(p*2-1)):2.6*(1-ease(p));
+    legs.forEach(l=>{l.hip.rotation.x=hip;l.knee.rotation.x=knee});arms.forEach(a=>{a.sh.rotation.set(arm,0,a.s*.18);a.el.rotation.set(.15,0,0)});
+    bodyG.rotation.x=-.3*k;sara.position.y-=.45*(2-Math.cos(hip)-Math.cos(hip+knee))}}
+  else if(b.phase==='air'){const u=Math.min(1,b.t/b.dur),tk=ease((u-.1)/.22),ang=-Math.PI*2*b.spins*clamp((u-.16)/.72)-(b.spins?0:.25*Math.sin(Math.PI*u)),e=new THREE.Euler(ang,Math.PI/2,0,'YXZ'),c=V(0,.85,0).applyEuler(e);
+   sara.rotation.copy(e);sara.position.set(pos.x-c.x*tk,pos.y+(.85-c.y)*tk,pos.z-c.z*tk);bodyG.position.y=.91;bodyG.rotation.x=-.45*tk;head.rotation.x=-.2*tk;
+   legs.forEach(l=>{l.hip.rotation.x=2.1*tk;l.knee.rotation.x=-2.2*tk});arms.forEach(a=>{a.sh.rotation.set(2.6-1.6*tk,0,a.s*(.18+.12*tk));a.el.rotation.set(1.1*tk,0,0)})}}
+ const mt=$('meter'),b_=bomb,on=mode==='dive'&&b_&&b_.phase==='board'&&b_.t>.9;mt.style.display=on?'block':'none';
+ if(on){const x=(((((b_.go!==null?b_.go-TC/2+(b_.tap||0):b_.t-.9)-TC/2)/TB+.5)%1)+1)%1;mt.querySelector('b').style.left=x*100+'%';mt.querySelector('span').textContent=b_.go!==null?(b_.q>.93?'¡PERFECTO! 🌟':b_.q>.55?'¡Bien! 👍':'¡Allá voy!'):'Pulsa ¡SALTA! en el verde'}}
+function poolCam(){if(mode==='pool'||mode==='float'){tmp.set(pos.x+Math.sin(yaw)*4.2,4.3,pos.z+Math.cos(yaw)*4.2);tmp.z=Math.min(tmp.z,23);look.set(pos.x-Math.sin(yaw)*1.2,WL+.2,pos.z-Math.cos(yaw)*1.2);return true}
+ if(mode!=='dive'||!bomb)return false;
+ if(bomb.phase==='score'){tmp.set(-11.45,4.1,14.2);look.set(-11.45,2.4,20.6)}else{const air=bomb.phase!=='board',fx=air?(bomb.phase==='splash'?LAND.x:pos.x):-6.6,fy=bomb.phase==='splash'?2.4:3.1;tmp.set(-13.2,4.9,8.8);look.set(Math.min(-7.6,fx*.85-.6),fy,15.6)}return true}
 const ripples=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m});
 function step(dt){time+=dt;
  ripples.forEach((m,i)=>{const k=(time*.6+i/3)%1;m.visible=up_;m.position.set(pos.x,.14,pos.z);m.scale.setScalar(.45+k*1.5);m.material.opacity=(1-k)*.7});
@@ -1216,6 +1315,7 @@ function step(dt){time+=dt;
    if(pos.y<-.7)dive();
    const near=pos.x>34?FAMILY.findIndex(([cx,w])=>Math.abs(pos.x-cx)<w&&pos.z<12.8):-1;if(near>=0&&near!==lastCar)say(FAMILY[near][2],3);lastCar=near}}
  else if(playing&&mode==='moto')motoStep(dt,go,ix,iy);
+ else if(playing&&(inWater()||mode==='dive'))poolStep(dt,go,ix,iy);
  else if(playing){
   yaw-=ix*1.8*dt;pitch+=(-iy*.85-pitch)*Math.min(1,dt*4);
   speed+=((go?4.5:0)-speed)*Math.min(1,dt*(go?2.5:1.6));moving=go;
@@ -1230,7 +1330,7 @@ function step(dt){time+=dt;
   if(air<=0)pos.y+=3*dt}
  if(mode!=='swim')up_=false;
  sara.position.copy(pos);if(mode==='walk'&&!jump&&z6(pos))sara.position.y+=.05;if(up_)sara.position.y+=Math.sin(time*2.2)*.04;
- sara.rotation.set(mode==='swim'?(up_?Math.min(0,pitch)+.12:pitch):0,yaw,mode==='swim'?-ix*.3:0,'YXZ');pose(moving,dt);motoPose(ix);wake(dt);motor();
+ sara.rotation.set(mode==='swim'?(up_?Math.min(0,pitch)+.12:pitch):0,yaw,mode==='swim'?-ix*.3:0,'YXZ');pose(moving,dt);motoPose(ix);wake(dt);motor();poolPose(dt);
  if(trans<1){trans=Math.min(1,trans+dt/.7);const e=trans*trans*(3-2*trans);toQ.copy(sara.quaternion);sara.quaternion.copy(fromQ).slerp(toQ,e);sara.position.lerpVectors(fromP,sara.position.clone(),e)}
  for(const a of animals){const g=a.g,d=g.position.distanceTo(pos);
   if(a.rad&&mode==='swim'&&speed>2.3&&d<4.5&&!a.flee){a.flee=2.5;a.dir.copy(g.position).sub(pos).setY(0).normalize();say(`¡Has asustado a: ${a.name}! Acércate despacio.`)}
@@ -1251,7 +1351,7 @@ function step(dt){time+=dt;
  // cámara
  const sx=Math.sin(yaw),cz=Math.cos(yaw);
  if(intro){cam.position.set(-22+Math.sin(time*.15)*3,21,-34);look.set(-2,0,2);camL.copy(look)}
- else{if(mode==='walk'){tmp.set(pos.x+sx*3.5,Math.max(pos.y,0)+2.3,pos.z+cz*3.5);tmp.z=Math.min(tmp.z,pos.x<-2?23:15.5);look.set(pos.x-sx*2,Math.max(pos.y,-.5)+.9,pos.z-cz*2)}
+ else{if(poolCam()){}else if(mode==='walk'){tmp.set(pos.x+sx*3.5,Math.max(pos.y,0)+2.3,pos.z+cz*3.5);tmp.z=Math.min(tmp.z,pos.x<-2?23:15.5);look.set(pos.x-sx*2,Math.max(pos.y,-.5)+.9,pos.z-cz*2)}
   else if(mode==='moto'){tmp.set(pos.x+sx*5,2.5,pos.z+cz*5);look.set(pos.x-sx*2.5,.55,pos.z-cz*2.5)}
   else if(up_){tmp.set(pos.x+sx*3.4,2,pos.z+cz*3.4);look.set(pos.x-sx*1.5,.1,pos.z-cz*1.5)}
   else{tmp.set(pos.x+sx*4,Math.min(-.3,pos.y+1.5-pitch*2),pos.z+cz*4);tmp.z=Math.min(tmp.z,swimMaxZ(tmp.x)+1.2);tmp.y=Math.max(tmp.y,floorY(tmp.x,tmp.z)+.5);look.set(pos.x-sx*3,pos.y+.55+pitch*2,pos.z-cz*3)}
@@ -1269,7 +1369,7 @@ function step(dt){time+=dt;
  {const a=actNow();$('act').style.display=a?'block':'none';if(a)$('act').textContent=a[0]}
  const upOn=playing&&stairNear()!==undefined;$('up').style.display=upOn?'block':'none';$('act').style.marginBottom=upOn?'60px':'0';
  msgT-=dt;if(msgT<=0)$('msg').textContent='';
- $('selfie').style.display=playing&&!jump?'block':'none';
+ $('selfie').style.display=playing&&!jump&&mode!=='dive'?'block':'none';
  $('frame').classList.toggle('on',playing&&mode==='swim'&&!!target())}
 let fn=0,ft=0,pr=Math.min(devicePixelRatio,1.5);
 // sombras fijas: se calculan una sola vez; Sara y las gatas llevan una sombra sencilla
