@@ -60,7 +60,7 @@ body.dive #swim,body.dive #selfie{display:none!important}
 
 <div class="screen show" id="start"><h1>Sara,<br>exploradora del mar</h1><div>
 <p>Hoy toca explorar Tabaiba. Ponte el tubo: bajo el solárium viven <b>5 animales</b>: fotografíalos a todos. 🐱 Y Mia y Noa se han escapado por ahí arriba: ¡búscalas! 🐚 Y en el fondo hay 10 conchas escondidas.</p>
-<p>🛥️ Junto a las escaleras te espera tu moto de agua.</p><p>🏊 En la piscina: trampolín y flamenco.</p><p>🤳 Hazte selfies cuando quieras para lucir tus premios.</p><p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
+<p>🛥️ Junto a las escaleras te espera tu moto de agua.</p><p>🏊 En la piscina: trampolín y flamenco.</p><p>🏁 Con la moto, busca la boya amarilla.</p><p>🤳 Hazte selfies cuando quieras para lucir tus premios.</p><p>👆 En tierra, mantén <b>ANDAR</b> y arrastra el dedo a los lados para girar.<br>🤸 En tierra, baja por las escaleras blancas o pulsa <b>SALTAR</b>.<br>🏊‍♀️ En el agua, mantén <b>NADAR</b>. Suéltalo al acercarte o se asustan.<br>📸 Pulsa <b>FOTO</b> con el marco amarillo.</p>
 <p id="keys">⌨️ Con teclado: mano derecha en las <b>flechas</b> para girar y moverte; mano izquierda: <b>Espacio</b> andar o nadar, <b>A</b> saltar o foto, <b>S</b> para el botón amarillo, <b>D</b> para el selfie.</p><button class="big" id="go">¡Vamos!</button></div></div>
 <div class="screen" id="closet"><h1>Vestuario</h1><div id="suits"></div><button class="big" id="out">Salir</button></div>
 
@@ -89,8 +89,15 @@ body.pose .act,body.pose #hud,body.pose #act,body.pose #up,body.pose #frame,body
 
 <div class="screen" id="end"><h1>¡Misión cumplida!</h1><p id="final">Sara, has fotografiado los 5 animales sin molestarlos. Así bucea una auténtica exploradora.<br><br>Te quiero mucho,<br><b>Tito</b></p><button class="big" id="see">Ver mis fotos</button></div>
 
+<style>#load{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff;background:linear-gradient(#7fd0f0,#1c86b8 55%,#06466b);font:600 17px system-ui,sans-serif}
+#load h1{margin:0;font:900 32px/1.1 system-ui,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+#load .f{font-size:64px;animation:flot 1.6s ease-in-out infinite;will-change:transform}
+@keyframes flot{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+#load .b{width:min(280px,75vw);height:16px;border-radius:8px;background:rgba(0,30,50,.45);overflow:hidden;border:2px solid #fff}
+#load .b i{display:block;height:100%;width:100%;background:#ffe14d;transform-origin:left;transform:scaleX(.04);transition:transform .05s linear}</style>
+<div id="load" role="status"><h1>Sara,<br>exploradora del mar</h1><div class="f" aria-hidden="true">🐠</div><div class="b"><i id="loadbar"></i></div><div id="loadtxt">Preparando el viaje…</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+<script type="text/plain" class="parte" data-t="Construyendo el solárium…" data-p="0">
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -262,6 +269,8 @@ for(let f=0;f<7;f++)for(let i=0;i<14;i++){const x=-30+i*4,y=4.6+f*3.1,back=f>4?(
 for(let i=0;i<14;i++){const x=-30+i*4;slab(wall,x,x+.6,4.4,6.6,25.6,26.2);slab(dark,x+.6,x+4,4.6,6.4,26.4,26.5)}
 // aparcamiento, coches, risco y pueblo
 slab(M(0x6f7072),34,48.6,-4,2.4,6,16);slab(white,34,48,2.4,3.1,5.7,6);
+</script>
+<script type="text/plain" class="parte" data-t="Aparcando los coches…" data-p="5">
 // ---- coches: carrocería por secciones, con la silueta de cada modelo ----
 {const lerp=(k,z)=>{if(z<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(z<=k[i][0]){const t=(z-k[i-1][0])/(k[i][0]-k[i-1][0]);return k[i-1][1]+(k[i][1]-k[i-1][1])*t}return k[k.length-1][1]};
 const paintM=(c,r=.16)=>mat(c,{metalness:.55,roughness:r,envMapIntensity:2,side:THREE.DoubleSide});
@@ -360,6 +369,8 @@ for(let i=0;i<22;i++){const x=rnd(62,100),z=rnd(-22,2),h=rnd(2,4);slab(white,x,x
 for(let i=0;i<120;i++)boulder(rnd(48,110),rnd(-1,1),rnd(-24,6),rnd(1,2.5));
 slab(M(0x7d6c58),48,110,-4,.6,6,60);slab(M(0x7d6c58),-90,110,-4,1.5,34,90);slab(M(0x7d6c58),-140,-90,-4,1.5,-4,90);
 
+</script>
+<script type="text/plain" class="parte" data-t="Llenando el mar…" data-p="9">
 // ---- fondo marino ----
 const floorY=(x,z)=>z>-4?-3.5:Math.max(-12,-3.5-(-4-z)*.45);
 const sandT=tex(512,512,(x,w,h)=>{grain(x,w,h,'#d2bf92',['#b5a074','#eadcb4','#9e8c66','#f6eed4'],14000,3);for(let j=0;j<22;j++){x.strokeStyle=j%2?'#a8946a55':'#fff3cf55';x.lineWidth=7;x.beginPath();for(let i=0;i<=w;i+=16)x.lineTo(i,j*23.3+Math.sin(i*Math.PI*4/w+j*.3)*7);x.stroke()}},40,18);
@@ -412,6 +423,8 @@ const seaM=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,unif
 const seaG=new THREE.PlaneGeometry(800,406,240,150);seaG.rotateX(-Math.PI/2);mesh(seaG,seaM,scene,0,0,-197);
 const bubbles=[];const bubM=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.5});for(let i=0;i<70;i++)bubbles.push(mesh(ball,bubM,scene,rnd(-25,25),rnd(-12,0),rnd(-40,-4),.05,.05,.05));
 
+</script>
+<script type="text/plain" class="parte" data-t="Sara se pone el bañador…" data-p="12">
 // ---- Sara ----
 const sara=G(),bodyG=G();sara.add(bodyG);scene.add(sara);
 const suit=mat(0xf8417f,{roughness:.45}),pink=0x19c3c0,skin=mat(0xeeb690,{roughness:.6,emissive:lin(0x2a1208)});
@@ -546,6 +559,8 @@ function eye(p,x,y,z,r,iris,side){const e=G();e.position.set(x,y,z);p.add(e);e.r
  mesh(ball,new THREE.MeshBasicMaterial({color:0xffffff}),e,r*.3,r*.32,r*.93,r*.11,r*.11,r*.05)}
 function scales(x,x0,x1,y0,y1,s,dark,light){for(let j=0,y=y0;y<y1;y+=s*.62,j++)for(let px=x0+(j%2)*s/2;px<x1;px+=s){x.strokeStyle=dark;x.lineWidth=2;x.beginPath();x.arc(px,y,s*.56,-1.25,1.25);x.stroke();x.strokeStyle=light;x.lineWidth=1.2;x.beginPath();x.arc(px-2.5,y,s*.5,-1,1);x.stroke()}}
 
+</script>
+<script type="text/plain" class="parte" data-t="Soltando los peces…" data-p="15">
 // ---- VIEJA (Sparisoma cretense, hembra) ----
 function vieja(){const g=G(),W=1024,H=1024;
  const sk=paint(W,H,x=>{x.fillStyle='#b8242a';x.fillRect(0,0,W,H);mirror(x,W,H,()=>{const gr=x.createLinearGradient(0,0,0,H/2);gr.addColorStop(0,'#6e1018');gr.addColorStop(.35,'#c02a2c');gr.addColorStop(.75,'#d9483a');gr.addColorStop(1,'#e8958a');x.fillStyle=gr;x.fillRect(0,0,W,H/2);
@@ -729,7 +744,7 @@ $('shot').addEventListener('pointerdown',shoot);
 function album(){playing=false;sw(false);$('cards').innerHTML=cats.map(k=>found[k.key]?`<div class="card"><img alt="${k.name}" src="${found[k.key]}"><b>${k.name} 🐱</b><span>${k.fact}</span></div>`:`<div class="card no"><b>???</b><span>Una gatita escondida en tierra.</span></div>`).join('')+animals.map(a=>{const p=photos[a.name];return p?`<div class="card"><img alt="${a.name}" src="${p.img}"><b>${a.name} · ${p.score} pts</b><span>${a.fact}</span></div>`:`<div class="card no"><b>???</b><span>${a.name==='Angelote'?'Pista: mira bien la arena.':a.name==='Caballito de mar'?'Pista: busca entre las algas altas.':'Todavía sin foto.'}</span></div>`}).join('');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>🐚 Conchas ${shellsGot.length}/10</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+conchas.map(k=>shellsGot.includes(k.i)?`<div><img alt="${k.name}" src="${shellPic(k.i)}" style="width:100%;border-radius:10px"><b style="display:block">${k.name}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${k.hint}</span></div>`).join('')+'</div></div>');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>👙 Bañadores ${ropa.own.length-1}/4</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+SUITS.map(([n,how],i)=>!i?'':ropa.own.includes(i)?`<div><img alt="${n}" src="${pics[i].toDataURL()}" style="width:100%;border-radius:10px"><b style="display:block">${n}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${how}</span></div>`).join('')+'</div></div>');if(selfies.length)$('cards').insertAdjacentHTML('afterbegin',`<div class="card no" style="grid-column:1/-1;width:100%;padding:12px"><b>🤳 Tus selfies</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+selfies.map(u=>`<img class="selfie" alt="Selfie de Sara" src="${u}">`).join('')+'</div></div>');$('end').classList.remove('show');$('album').classList.add('show')}
 $('albumBtn').onclick=album;$('see').onclick=album;
 $('close').onclick=()=>{$('album').classList.remove('show');playing=true};
-let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();if(mode!=='moto')placeMoto();best=0;try{localStorage.removeItem('sara-salto')}catch(e){}shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
+let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();if(mode!=='moto')placeMoto();best=0;try{localStorage.removeItem('sara-salto');localStorage.removeItem('sara-eslalon3')}catch(e){}gBest=null;shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
 
 // barco hundido, cofre, vestuario y bañadores (usa los helpers del juego)
 const woodS=(tone,growth)=>{const t=tex(512,256,(x,w,h)=>{x.fillStyle=tone;x.fillRect(0,0,w,h);for(let k=0;k<90;k++){x.strokeStyle=k%2?'#24140a88':'#b08a6444';x.lineWidth=rr(.8,3);const y=rr(0,h);x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y+rr(-9,9),w*.6,y+rr(-9,9),w,y+rr(-5,5));x.stroke()}
@@ -862,6 +877,8 @@ function unlock(i){if(ropa.own.includes(i))return false;ropa.own.push(i);saveRop
 function rewards(){let n=0;if(got()>=3&&unlock(2))n=2;if(got()>=5&&unlock(3))n=3;return n}
 wear(ropa.wear);
 let opening=ropa.own.includes(1)?1:0;chest.lid.rotation.x=opening*-1.9;
+</script>
+<script type="text/plain" class="parte" data-t="Despertando a Mia y Noa…" data-p="25">
 // ---- Mia y Noa ----
 const GATAS=(()=>{
 // gatas: cuerpo de una sola pieza (surface nets sobre distancias) con el pelaje pintado por vértice
@@ -1036,6 +1053,8 @@ function updateCats(dt){
 function separate(dt){const[p,q]=cats;if(!found[p.key]||!found[q.key])return;const a=p.g.position,b=q.g.position;let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=1)return;if(d<.01){dx=1;dz=0;d=1}
  const push=Math.min((1-d)/2,dt*1.5);for(const[c,sg]of[[a,-1],[b,1]]){const x=c.x+sg*dx/d*push,z=c.z+sg*dz/d*push;if(dryH(x,z)!==null){c.x=x;c.z=z}}}
 placeCats();
+</script>
+<script type="text/plain" class="parte" data-t="Escondiendo las conchas…" data-p="76">
 // ---- la colección de conchas ----
 const CONCHAS=(()=>{
 // conchas, pulpo y collar (colores por vértice)
@@ -1119,7 +1138,8 @@ function nextWin(){const q=winQ.shift(),w=$('win');if(!q){winBusy=false;w.style.
  winAnim.onfinish=()=>{$('albumBtn').animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:350});nextWin()}}
 function clearWins(){winQ=[];if(winAnim){winAnim.onfinish=null;winAnim.cancel();winAnim=null}winBusy=false;$('win').style.display='none'}
 function actNow(){if(!playing)return null;
- if(mode==='moto')return['🌊 BAJAR DE LA MOTO',getOff];
+ if(mode==='moto'){if(gym)return['✖ DEJAR EL ESLALON',gymEnd];
+  if(Math.hypot(pos.x-GS.x,pos.z-GS.z)<5.5)return['🏁 JUGAR AL ESLALON',gymStart];return['🌊 BAJAR DE LA MOTO',getOff]}
  if(mode==='dive')return bomb&&bomb.phase==='board'&&bomb.go===null&&bomb.t>.9?['💥 ¡SALTA!',leap]:null;
  if(mode==='float')return['🏊 BAJAR',()=>{setMode('pool');chof(pos.x,WL,pos.z,14,2)}];
  if(mode==='pool')return Math.hypot(pos.x-flam.position.x,pos.z-flam.position.z)<2.1?['🦩 SUBIR AL FLAMENCO',()=>{pos.x=flam.position.x;pos.z=flam.position.z;yaw=flam.userData.yaw;setMode('float');speed=0;say('🦩 ¡A relajarse! Prueba a hacerte un selfie.',3)}]:['🪜 SALIR DE LA PISCINA',exitPool];
@@ -1300,6 +1320,60 @@ function poolPose(dt){
 function poolCam(){if(mode==='pool'||mode==='float'){tmp.set(pos.x+Math.sin(yaw)*4.2,4.3,pos.z+Math.cos(yaw)*4.2);tmp.z=Math.min(tmp.z,23);look.set(pos.x-Math.sin(yaw)*1.2,WL+.2,pos.z-Math.cos(yaw)*1.2);return true}
  if(mode!=='dive'||!bomb)return false;
  if(bomb.phase==='score'){tmp.set(-11.45,4.1,14.2);look.set(-11.45,2.4,20.6)}else{const air=bomb.phase!=='board',fx=air?(bomb.phase==='splash'?LAND.x:pos.x):-6.6,fy=bomb.phase==='splash'?2.4:3.1;tmp.set(-13.2,4.9,8.8);look.set(Math.min(-7.6,fx*.85-.6),fy,15.6)}return true}
+// ---- eslalon con la moto de agua ----
+const GB=[[8,-30,-1,0,0,1],[-5,-30,-1,0,0,-1],[-18,-30,-1,0,0,1],[-31,-30,-1,0,0,-1],[-48,-41,0,-1,-1,0,5.6],
+ [-34,-52,1,0,0,1],[-22,-52,1,0,0,-1],[-10,-52,1,0,0,1],[6,-63,0,-1,1,0],[-8,-74,-1,0,0,-1],[-22,-74,-1,0,0,1],[-34,-76,-1,0,0,1],
+ [-44,-86,0,-1,-1,0,4.5],[-38,-100,1,0,0,1],[-24,-100,1,0,0,-1]],
+ GS=V(24,0,-20),GM=V(-7,0,-99),GY0=1.26;
+let gym=null,gBest=null;try{gBest=+localStorage.getItem('sara-eslalon3')||null}catch(e){}
+const label=(txt,bg,fg,w=256,h=96)=>{const t=tex(w,h,x=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`900 ${h*.66|0}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h*.54,w*.92)});return new THREE.MeshBasicMaterial({map:t})};
+const sign=(m,w,h,p,y)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);s.position.y=y;p.add(s);const d=s.clone();d.position.set(0,0,0);d.rotation.y=Math.PI;s.add(d);return s};
+const buoyG=(col,p)=>{const m=mat(col,{roughness:.35,emissive:lin(col).multiplyScalar(.18)});mesh(ball,m,p,0,.45,0,.85,.75,.85);mesh(cyl,0xffffff,p,0,1.15,0,.26,.7,.26);mesh(ball,m,p,0,1.6,0,.3,.3,.3);return m};
+// boya de salida, con bandera
+const startB=G();startB.position.copy(GS);scene.add(startB);buoyG(0xffc21c,startB);mesh(cyl,0xdddddd,startB,0,2.4,0,.07,2.4,.07);
+const flag=sign(label('🏁 ESLALON','#032a40','#ffe14d',384,128),2.1,.7,startB,3.25);flag.position.x=1.05;solo(startB);
+// recorrido (solo se ve mientras juegas)
+const course=G();course.visible=false;scene.add(course);
+const gbuoys=GB.map((q,i)=>{const g=G();g.position.set(q[0],0,q[1]);course.add(g);const m=buoyG(0xe8452c,g);const num=sign(label(String(i+1),'#ffffff','#032a40',96,96),.85,.85,g,2.35);return{g,m,num}});
+{const meta=G();meta.position.copy(GM);course.add(meta);for(const s of[-1,1]){const p=G();p.position.x=s*3;meta.add(p);buoyG(0xffffff,p);mesh(cyl,0xdddddd,p,0,2.3,0,.08,2.2,.08)}sign(label('META','#ffe14d','#032a40',512,96),6,1.1,meta,3.5);meta.rotation.y=-Math.PI/2}
+solo(course);
+// estela luminosa que rodea cada boya por su lado, y faro en la boya activa
+const gline=new THREE.CatmullRomCurve3([GS,...GB.map(q=>V(q[0]+q[4]*(q[6]||3.6),0,q[1]+q[5]*(q[6]||3.6))),GM],false,'centripetal'),GN=GB.length+1,
+ gpts=[...Array(GN*40+1)].map((_,i)=>gline.getPoint(i/(GN*40))),gdist=[0];for(let i=1;i<gpts.length;i++)gdist[i]=gdist[i-1]+gpts[i].distanceTo(gpts[i-1]);
+const trailG=new THREE.CircleGeometry(.42,14);trailG.rotateX(-Math.PI/2);
+const gdots=[...Array(48)].map(()=>{const m=new THREE.Mesh(trailG,new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,depthWrite:false,fog:false,toneMapped:false}));m.renderOrder=3;course.add(m);return m});
+function trailStep(){const g=gym,lo=Math.max(0,g.n)*40,hi=Math.min(gpts.length-1,(g.n+2)*40);let near=lo,best=1e9;for(let i=lo;i<=Math.min(hi,lo+40);i++){const d=(gpts[i].x-pos.x)**2+(gpts[i].z-pos.z)**2;if(d<best){best=d;near=i}}
+ const gap=1.7,flow=(time*3.5)%gap;let j=near,d=gdist[near]+2+flow;
+ for(const m of gdots){while(j<hi&&gdist[j]<d)j++;const on=gdist[j]>=d;m.visible=on;if(on){const a=gpts[j-1],b=gpts[j],u=(d-gdist[j-1])/(gdist[j]-gdist[j-1]||1);m.position.set(a.x+(b.x-a.x)*u,.2,a.z+(b.z-a.z)*u);m.material.opacity=Math.min(1,(gdist[hi]-d)/9)*.95}d+=gap}}
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.55,.95,18,20,1,true),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));course.add(beacon);
+document.head.insertAdjacentHTML('beforeend','<style>#gym{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 74px);display:none;z-index:6;pointer-events:none;text-align:center;color:#fff;font:800 17px system-ui,sans-serif;text-shadow:0 1px 4px #000;white-space:nowrap}#gym b{display:block;font-size:34px;font-variant-numeric:tabular-nums}#gym i{display:block;font-style:normal;font-size:40px;line-height:1.1;color:#ffe14d}#gym em{display:block;font-style:normal;font-size:52px;color:#ffe14d}body.gym #selfie{display:none!important}</style>');
+document.body.insertAdjacentHTML('beforeend','<div id="gym"><span></span><b></b><i>➤</i><em></em></div>');
+const gymEl=$('gym'),gq=s=>gymEl.querySelector(s);
+function paintB(i,col){gbuoys[i].m.color.copy(lin(col));gbuoys[i].m.emissive.copy(lin(col).multiplyScalar(.18))}
+function gymStart(){gym={cd:3.2,t:0,n:0,fail:0,hit:{},flash:'',ft:0,end:0};GB.forEach((q,i)=>paintB(i,0xe8452c));course.visible=true;startB.visible=false;document.body.classList.add('gym');
+ pos.set(GS.x,0,GS.z);yaw=GY0;mv=0;speed=0;trans=1;say('Sigue la estela amarilla',3.2)}
+function gymEnd(){gym=null;course.visible=false;startB.visible=true;gymEl.style.display='none';document.body.classList.remove('gym')}
+const gymFlash=(s)=>{gym.flash=s;gym.ft=1.2};
+function gymStep(dt){
+ startB.position.y=Math.sin(time*1.8)*.08;startB.rotation.z=Math.sin(time*1.3)*.04;flag.rotation.y=Math.sin(time*2.4)*.25;
+ if(!gym)return;if(mode!=='moto'){gymEnd();return}
+ const g=gym,prev=g.prev||pos.clone();
+ gbuoys.forEach((b,i)=>{b.g.position.y=Math.sin(time*2+i)*.08;b.num.rotation.y=Math.atan2(cam.position.x-b.g.position.x,cam.position.z-b.g.position.z)});
+ gymEl.style.display=playing?'block':'none';if(!playing)return;
+ if(g.cd>0){const was=Math.ceil(g.cd);g.cd-=dt;pos.set(GS.x,0,GS.z);yaw=GY0;mv=0;if(Math.ceil(g.cd)<was&&g.cd>0)jingle(false);if(g.cd<=0)gymFlash('¡YA!')}
+ else{g.t+=dt;
+  GB.forEach((q,i)=>{if(!g.hit[i]&&Math.hypot(pos.x-q[0],pos.z-q[1])<1.6){g.hit[i]=1;mv*=.55;g.t+=1;gymFlash('+1 s');if(navigator.vibrate)navigator.vibrate(60)}});
+  if(g.n<GB.length){const q=GB[g.n],u0=(prev.x-q[0])*q[2]+(prev.z-q[1])*q[3],u1=(pos.x-q[0])*q[2]+(pos.z-q[1])*q[3],s=(pos.x-q[0])*q[4]+(pos.z-q[1])*q[5];
+   if(u0<0&&u1>=0&&Math.abs(s)<13){if(s>0){paintB(g.n,0x2fbf6a);gymFlash('¡Bien!');jingle(false)}else{paintB(g.n,0x7a1420);g.fail++;g.t+=3;gymFlash('+3 s');if(navigator.vibrate)navigator.vibrate([60,40,60])}g.n++}}
+  else if(Math.hypot(pos.x-GM.x,pos.z-GM.z)<4.5){const t=g.t,m=t<34&&!g.fail?'🥇 Oro':t<44?'🥈 Plata':'🥉 Bronce',rec=gBest===null||t<gBest;if(rec){gBest=t;try{localStorage.setItem('sara-eslalon3',t.toFixed(2))}catch(e){}}
+   gymEnd();jingle(true);confetti();say(`${m} · ${t.toFixed(1)} s${rec?' · ¡Nuevo récord!':` · Récord: ${gBest.toFixed(1)} s`}`,5);return}}
+ g.prev=pos.clone();
+ // estela, faro y marcador
+ const last=g.n>=GB.length,q=GB[Math.min(g.n,GB.length-1)],tx=last?GM.x:q[0]+q[4]*3.6,tz=last?GM.z:q[1]+q[5]*3.6;
+ trailStep();beacon.position.set(last?GM.x:q[0],9,last?GM.z:q[1]);beacon.material.opacity=.3+.12*Math.sin(time*6);
+ let rel=Math.atan2(-(tx-pos.x),-(tz-pos.z))-yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+ g.ft-=dt;gq('span').textContent=last?'¡A la meta!':`Boya ${g.n+1} de ${GB.length}`;gq('b').textContent=g.t.toFixed(1)+' s';gq('i').style.visibility=Math.abs(rel)>.7?'visible':'hidden';gq('i').style.transform=`rotate(${-90-rel*180/Math.PI}deg)`;
+ gq('em').textContent=g.cd>0?Math.min(3,Math.ceil(g.cd)):g.ft>0?g.flash:''}
 const ripples=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m});
 function step(dt){time+=dt;
  ripples.forEach((m,i)=>{const k=(time*.6+i/3)%1;m.visible=up_;m.position.set(pos.x,.14,pos.z);m.scale.setScalar(.45+k*1.5);m.material.opacity=(1-k)*.7});
@@ -1330,7 +1404,7 @@ function step(dt){time+=dt;
   if(air<=0)pos.y+=3*dt}
  if(mode!=='swim')up_=false;
  sara.position.copy(pos);if(mode==='walk'&&!jump&&z6(pos))sara.position.y+=.05;if(up_)sara.position.y+=Math.sin(time*2.2)*.04;
- sara.rotation.set(mode==='swim'?(up_?Math.min(0,pitch)+.12:pitch):0,yaw,mode==='swim'?-ix*.3:0,'YXZ');pose(moving,dt);motoPose(ix);wake(dt);motor();poolPose(dt);
+ sara.rotation.set(mode==='swim'?(up_?Math.min(0,pitch)+.12:pitch):0,yaw,mode==='swim'?-ix*.3:0,'YXZ');pose(moving,dt);motoPose(ix);wake(dt);motor();poolPose(dt);gymStep(dt);if(gym)sara.position.copy(pos);
  if(trans<1){trans=Math.min(1,trans+dt/.7);const e=trans*trans*(3-2*trans);toQ.copy(sara.quaternion);sara.quaternion.copy(fromQ).slerp(toQ,e);sara.position.lerpVectors(fromP,sara.position.clone(),e)}
  for(const a of animals){const g=a.g,d=g.position.distanceTo(pos);
   if(a.rad&&mode==='swim'&&speed>2.3&&d<4.5&&!a.flee){a.flee=2.5;a.dir.copy(g.position).sub(pos).setY(0).normalize();say(`¡Has asustado a: ${a.name}! Acércate despacio.`)}
@@ -1352,7 +1426,7 @@ function step(dt){time+=dt;
  const sx=Math.sin(yaw),cz=Math.cos(yaw);
  if(intro){cam.position.set(-22+Math.sin(time*.15)*3,21,-34);look.set(-2,0,2);camL.copy(look)}
  else{if(poolCam()){}else if(mode==='walk'){tmp.set(pos.x+sx*3.5,Math.max(pos.y,0)+2.3,pos.z+cz*3.5);tmp.z=Math.min(tmp.z,pos.x<-2?23:15.5);look.set(pos.x-sx*2,Math.max(pos.y,-.5)+.9,pos.z-cz*2)}
-  else if(mode==='moto'){tmp.set(pos.x+sx*5,2.5,pos.z+cz*5);look.set(pos.x-sx*2.5,.55,pos.z-cz*2.5)}
+  else if(mode==='moto'){const d=gym?7.5:5;tmp.set(pos.x+sx*d,gym?4.6:2.5,pos.z+cz*d);look.set(pos.x-sx*(gym?4.5:2.5),.55,pos.z-cz*(gym?4.5:2.5))}
   else if(up_){tmp.set(pos.x+sx*3.4,2,pos.z+cz*3.4);look.set(pos.x-sx*1.5,.1,pos.z-cz*1.5)}
   else{tmp.set(pos.x+sx*4,Math.min(-.3,pos.y+1.5-pitch*2),pos.z+cz*4);tmp.z=Math.min(tmp.z,swimMaxZ(tmp.x)+1.2);tmp.y=Math.max(tmp.y,floorY(tmp.x,tmp.z)+.5);look.set(pos.x-sx*3,pos.y+.55+pitch*2,pos.z-cz*3)}
   const k=Math.min(1,dt*7);if(mode==='walk'&&Math.abs(tmp.x-HUT.x)<2&&Math.abs(tmp.z-HUT.z)<1.9&&tmp.y<7)tmp.y=7;cam.position.lerp(tmp,k);camL.lerp(look,k);if(mode==='swim'&&!up_&&cam.position.y>-.25)cam.position.y=-.25}
@@ -1385,4 +1459,15 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
  if(raw<.2){ft+=raw;if(++fn===90){if(ft/fn>1/34&&pr>1){pr=Math.max(1,pr-.3);renderer.setPixelRatio(pr);size()}fn=ft=0}}}
 window.sReady=true;counters();setMode('walk');cam.position.set(-24,17,-34);
 requestAnimationFrame(loop);
+</script>
+<script>
+// se ejecuta el juego por partes para que la barra de carga pueda pintarse entre una y otra
+(()=>{const parts=[...document.querySelectorAll('script.parte')],bar=document.getElementById('loadbar'),txt=document.getElementById('loadtxt');let i=0,fail=false;
+const oops=()=>{fail=true;txt.textContent='No se ha podido cargar. Comprueba la conexión y recarga la página.'};
+addEventListener('error',()=>{if(document.getElementById('load'))oops()});
+function next(){if(fail)return;if(!window.THREE)return oops();
+ if(i===parts.length){bar.style.transform='scaleX(1)';txt.textContent='¡Al agua!';setTimeout(()=>document.getElementById('load').remove(),350);return}
+ const p=parts[i++];txt.textContent=p.dataset.t;bar.style.transform=`scaleX(${Math.max(.04,p.dataset.p/100)})`;
+ setTimeout(()=>{const s=document.createElement('script');s.textContent=p.textContent;document.body.appendChild(s);next()},60)}
+setTimeout(next,60)})();
 </script></body></html>
