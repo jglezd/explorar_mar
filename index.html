@@ -398,15 +398,19 @@ const rays=[];for(let i=0;i<22;i++){const m=new THREE.Mesh(new THREE.PlaneGeomet
 const motes=(()=>{const a=new Float32Array(900*3);for(let i=0;i<a.length;i++)a[i]=rnd(-9,9);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xcfefff,size:.035,transparent:true,opacity:.6}));p.frustumCulled=false;scene.add(p);return p})();
 // cielo, nubes y superficie del mar
 const sky=mesh(new THREE.SphereGeometry(400,32,16),skyM,scene);
+const seaA={value:0},WV=[[.30,.17,1.9,.68],[-.14,.40,2.5,.38],[.45,-.12,3.1,.2]],seaFade=z=>{const u=Math.min(1,Math.max(0,(-13-z)/12));return u*u*(3-2*u)},
+ seaAt=(x,z)=>seaA.value?seaA.value*seaFade(z)*WV.reduce((h,w)=>h+Math.sin(w[0]*x+w[1]*z+w[2]*uT.value)*w[3],0):0;
+const WVG='uniform float uA,t;float swell(vec2 p){float h=0.;'+WV.map(w=>`h+=sin(p.x*(${w[0]})+p.y*(${w[1]})+t*(${w[2]}))*(${w[3]});`).join('')+'return h*uA*smoothstep(0.,1.,(-13.-p.y)/12.);}\n';
 const seaM=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{t:uT},
- vertexShader:'uniform float t;varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=sin(p.x*.55+t*1.3)*.07+cos(p.z*.75+t*1.05)*.07+sin((p.x+p.z)*1.3+t*2.)*.025;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
- fragmentShader:`uniform float t;varying vec3 w;
+ vertexShader:WVG+'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=sin(p.x*.55+t*1.3)*.07+cos(p.z*.75+t*1.05)*.07+sin((p.x+p.z)*1.3+t*2.)*.025;w=p.xyz;w.y+=swell(w.xz);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:WVG+`varying vec3 w;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  float wv(vec2 p){return n(p*.55+vec2(t*.35,t*.2))*.55+n(p*1.4-vec2(t*.5,-t*.3))*.3+n(p*3.3+vec2(-t*.6,t*.7))*.15;}
  void main(){vec2 p=w.xz;float dist=length(cameraPosition-w);float e=.12;float a=wv(p);
  float k=1.5/(1.+dist*.012);
  vec3 N=normalize(vec3((a-wv(p+vec2(e,0)))/e*k,1.,(a-wv(p+vec2(0,e)))/e*k));
+ if(uA>0.){float s0=swell(p);N=normalize(N+vec3(-(swell(p+vec2(.5,0))-s0)*2.6,0.,-(swell(p+vec2(0,.5))-s0)*2.6));}
  vec3 V=normalize(cameraPosition-w),L=normalize(vec3(-.45,.75,-.35));
  if(cameraPosition.y<0.){float s=pow(abs(dot(V,N)),4.);gl_FragColor=vec4(mix(vec3(.03,.33,.5),vec3(.7,.97,1.),s),.65);return;}
  float coast=w.x<-2.?-10.6:-2.6;if(w.x<-46.||w.x>44.)coast=-6.;
@@ -417,10 +421,10 @@ const seaM=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,unif
  float f=.03+.97*pow(1.-max(dot(V,N),0.),5.);vec3 c=mix(base*(.8+a*.4),skyc,f);
  c+=vec3(1.,.93,.75)*(pow(max(dot(R,L),0.),220.)*1.6+pow(max(dot(R,L),0.),25.)*.12);
  float d=w.z-coast;float foam=smoothstep(-2.2,.4,d+sin(t*1.2+w.x*.8)*.45)*smoothstep(.42,.72,n(p*2.2+t*.5)*.6+n(p*5.-t)*.4);
- foam*=step(-47.,w.x)*step(w.x,46.);c=mix(c,vec3(.95,.99,1.),foam*.9);
+ foam*=step(-47.,w.x)*step(w.x,46.);c=mix(c,vec3(.95,.99,1.),foam*.9);if(uA>0.){float cr=swell(p);c*=1.+cr*.3;c=mix(c,vec3(.93,.98,1.),smoothstep(.5,1.05,cr)*smoothstep(.35,.7,n(p*1.7+t))*.85);}
  c=mix(c,vec3(.74,.86,.95),smoothstep(100.,360.,dist));
  gl_FragColor=vec4(c,max(mix(.7,.96,smoothstep(0.,.5,f+dist*.008)),foam));}`});
-const seaG=new THREE.PlaneGeometry(800,406,240,150);seaG.rotateX(-Math.PI/2);mesh(seaG,seaM,scene,0,0,-197);
+seaM.uniforms.uA=seaA;const seaG=new THREE.PlaneGeometry(800,406,240,150);seaG.rotateX(-Math.PI/2);mesh(seaG,seaM,scene,0,0,-197);
 const bubbles=[];const bubM=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.5});for(let i=0;i<70;i++)bubbles.push(mesh(ball,bubM,scene,rnd(-25,25),rnd(-12,0),rnd(-40,-4),.05,.05,.05));
 
 </script>
@@ -744,7 +748,7 @@ $('shot').addEventListener('pointerdown',shoot);
 function album(){playing=false;sw(false);$('cards').innerHTML=cats.map(k=>found[k.key]?`<div class="card"><img alt="${k.name}" src="${found[k.key]}"><b>${k.name} 🐱</b><span>${k.fact}</span></div>`:`<div class="card no"><b>???</b><span>Una gatita escondida en tierra.</span></div>`).join('')+animals.map(a=>{const p=photos[a.name];return p?`<div class="card"><img alt="${a.name}" src="${p.img}"><b>${a.name} · ${p.score} pts</b><span>${a.fact}</span></div>`:`<div class="card no"><b>???</b><span>${a.name==='Angelote'?'Pista: mira bien la arena.':a.name==='Caballito de mar'?'Pista: busca entre las algas altas.':'Todavía sin foto.'}</span></div>`}).join('');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>🐚 Conchas ${shellsGot.length}/10</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+conchas.map(k=>shellsGot.includes(k.i)?`<div><img alt="${k.name}" src="${shellPic(k.i)}" style="width:100%;border-radius:10px"><b style="display:block">${k.name}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${k.hint}</span></div>`).join('')+'</div></div>');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>👙 Bañadores ${ropa.own.length-1}/4</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+SUITS.map(([n,how],i)=>!i?'':ropa.own.includes(i)?`<div><img alt="${n}" src="${pics[i].toDataURL()}" style="width:100%;border-radius:10px"><b style="display:block">${n}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${how}</span></div>`).join('')+'</div></div>');if(selfies.length)$('cards').insertAdjacentHTML('afterbegin',`<div class="card no" style="grid-column:1/-1;width:100%;padding:12px"><b>🤳 Tus selfies</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+selfies.map(u=>`<img class="selfie" alt="Selfie de Sara" src="${u}">`).join('')+'</div></div>');$('end').classList.remove('show');$('album').classList.add('show')}
 $('albumBtn').onclick=album;$('see').onclick=album;
 $('close').onclick=()=>{$('album').classList.remove('show');playing=true};
-let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();if(mode!=='moto')placeMoto();best=0;try{localStorage.removeItem('sara-salto');localStorage.removeItem('sara-eslalon3')}catch(e){}gBest=null;shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
+let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Pulsa otra vez para borrar las fotos';return}armed=0;$('reset').textContent='Empezar de cero';clearWins();selfies=[];try{localStorage.removeItem('sara-selfies')}catch(e){}photos={};save();found={};saveCats();placeCats();if(mode!=='moto')placeMoto();best=0;try{localStorage.removeItem('sara-salto');localStorage.removeItem('sara-eslalon-facil');localStorage.removeItem('sara-eslalon-dificil')}catch(e){}shellsGot=[];joyas={pulsera:false,collar:false};saveShells();showJoyas();ropa={own:[0],wear:0};wear(0);opening=0;chest.lid.rotation.x=0;count();album()};
 
 // barco hundido, cofre, vestuario y bañadores (usa los helpers del juego)
 const woodS=(tone,growth)=>{const t=tex(512,256,(x,w,h)=>{x.fillStyle=tone;x.fillRect(0,0,w,h);for(let k=0;k<90;k++){x.strokeStyle=k%2?'#24140a88':'#b08a6444';x.lineWidth=rr(.8,3);const y=rr(0,h);x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y+rr(-9,9),w*.6,y+rr(-9,9),w,y+rr(-5,5));x.stroke()}
@@ -847,7 +851,7 @@ function posado(dt){if(!posing)return;poseT+=dt;
  if(posing==='selfie'&&(mode==='pool'||mode==='float')){const fl=mode==='float',a=yaw-(fl?.8:0),d=fl?3.3:2.3,w=arms[0];
   w.sh.rotation.set(.25,0,w.s*2.25);w.el.rotation.set(.1,0,w.s*(.45+Math.sin(poseT*7)*.4));head.rotation.z=Math.sin(poseT*1.5)*.08;
   cam.position.set(pos.x-Math.sin(a)*d,fl?3.1:2.5,pos.z-Math.cos(a)*d);camL.set(pos.x,fl?2.05:1.8,pos.z);return}
- if(mode==='moto'){mv=0;const a=yaw-.75,x=pos.x-Math.sin(a)*2.7,z=pos.z-Math.cos(a)*2.7,w=arms[0];   // sentada en la moto, saludando
+ if(mode==='moto'){motoStop();const a=yaw-.75,x=pos.x-Math.sin(a)*2.7,z=pos.z-Math.cos(a)*2.7,w=arms[0];   // sentada en la moto, saludando
   head.rotation.set(0,0,Math.sin(poseT*1.5)*.08);bodyG.rotation.x=-.08;
   w.sh.rotation.set(.25,0,w.s*2.25);w.el.rotation.set(.1,0,w.s*(.45+Math.sin(poseT*7)*.4));
   cam.position.set(x,1.55,z);camL.set(pos.x,.85,pos.z);return}
@@ -1139,7 +1143,7 @@ function nextWin(){const q=winQ.shift(),w=$('win');if(!q){winBusy=false;w.style.
 function clearWins(){winQ=[];if(winAnim){winAnim.onfinish=null;winAnim.cancel();winAnim=null}winBusy=false;$('win').style.display='none'}
 function actNow(){if(!playing)return null;
  if(mode==='moto'){if(gym)return['✖ DEJAR EL ESLALON',gymEnd];
-  if(Math.hypot(pos.x-GS.x,pos.z-GS.z)<5.5)return['🏁 JUGAR AL ESLALON',gymStart];return['🌊 BAJAR DE LA MOTO',getOff]}
+  if(Math.hypot(pos.x-GS.x,pos.z-GS.z)<5.5)return['🏁 JUGAR AL ESLALON',gymMenu];return['🌊 BAJAR DE LA MOTO',getOff]}
  if(mode==='dive')return bomb&&bomb.phase==='board'&&bomb.go===null&&bomb.t>.9?['💥 ¡SALTA!',leap]:null;
  if(mode==='float')return['🏊 BAJAR',()=>{setMode('pool');chof(pos.x,WL,pos.z,14,2)}];
  if(mode==='pool')return Math.hypot(pos.x-flam.position.x,pos.z-flam.position.z)<2.1?['🦩 SUBIR AL FLAMENCO',()=>{pos.x=flam.position.x;pos.z=flam.position.z;yaw=flam.userData.yaw;setMode('float');speed=0;say('🦩 ¡A relajarse! Prueba a hacerte un selfie.',3)}]:['🪜 SALIR DE LA PISCINA',exitPool];
@@ -1168,7 +1172,8 @@ function pose(moving,dt){
  locks.forEach((l,i)=>{l.rotation.set(mode==='swim'?Math.sin(time*4+i)*.15+.1:-.12-(moving?Math.abs(Math.sin(walkT))*.2:0),0,(i-2)*.07+Math.sin(time*2+i*2)*.05)})}
 // ---- moto de agua ----
 const MOTO0={x:17.9,z:-4.7,yaw:.25},motoMaxZ=x=>x<-1.5?-12.6:-4.4;
-const moto=G();scene.add(moto);let mv=0,engine=null;
+const moto=G();scene.add(moto);let mv=0,engine=null,mvx=0,mvz=0,myr=0,my=0,mvy=0,mair=false,macc=0;
+const motoStop=()=>{mv=mvx=mvz=myr=mvy=macc=0;my=seaAt(pos.x,pos.z);mair=false};
 {const turq=mat(0x12b5c4,{roughness:.22,metalness:.25}),white=mat(0xf4f6f8,{roughness:.25,metalness:.1}),pink=mat(0xff4fa0,{roughness:.3}),dark=mat(0x16233a,{roughness:.6}),chrome=mat(0xc9d2da,{roughness:.2,metalness:.8});
  // casco: secciones de proa (-z) a popa
  const ST=[[-1.5,.02,.4,.3],[-1.3,.2,.45,.12],[-1,.36,.47,-.02],[-.6,.45,.46,-.1],[-.1,.48,.36,-.12],[.5,.47,.34,-.12],[.95,.43,.33,-.09],[1.15,.36,.3,-.02]];
@@ -1206,26 +1211,42 @@ const foam=[...Array(70)].map((_,i)=>{const spray=i%3===0,m=spray?new THREE.Spri
 function wake(dt){const riding=mode==='moto';
  if(riding&&mv>1){foamAcc+=dt*mv*5;const y=moto.rotation.y,bx=Math.sin(y),bz=Math.cos(y);
   while(foamAcc>=1){foamAcc--;const f=foam[foamI=(foamI+1)%foam.length],s=Math.random()<.5?-1:1,side=s*(.2+Math.random()*.25);
-   f.life=1;f.m.visible=true;f.m.position.set(moto.position.x+bx*1.25+bz*side,f.spray?.3:.17,moto.position.z+bz*1.25-bx*side);
+   f.life=1;f.m.visible=true;f.m.position.set(moto.position.x+bx*1.25+bz*side,(f.spray?.3:.17)+seaAt(moto.position.x+bx*1.25,moto.position.z+bz*1.25),moto.position.z+bz*1.25-bx*side);
    f.v.set(bz*s*(f.spray?1.2:.7)+bx*(f.spray?1:0),f.spray?1+mv*.16:0,-bx*s*(f.spray?1.2:.7)+bz*(f.spray?1:0))}}
  for(const f of foam){if(f.life<=0)continue;f.life-=dt*(f.spray?1.7:.75);if(f.life<=0){f.m.visible=false;continue}
-  f.m.position.addScaledVector(f.v,dt);if(f.spray)f.v.y-=6*dt;const k=1-f.life,sc=f.spray?.28+k*.5:.55+k*1.8;f.m.scale.set(sc,sc,1);f.m.material.opacity=Math.min(1,f.life*(f.spray?1.2:1.1))}}
+  f.m.position.addScaledVector(f.v,dt);if(f.spray)f.v.y-=6*dt;else if(seaA.value)f.m.position.y=.17+seaAt(f.m.position.x,f.m.position.z);const k=1-f.life,sc=f.spray?.28+k*.5:.55+k*1.8;f.m.scale.set(sc,sc,1);f.m.material.opacity=Math.min(1,f.life*(f.spray?1.2:1.1))}}
 function motor(){const on=mode==='moto'&&playing;
  if(!actx)return;try{if(on&&!engine){if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),o2=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(actx.destination);o.start();o2.start();engine={o,o2,f,g}}
   if(engine){if(!on){engine.o.stop();engine.o2.stop();engine=null;return}const t=actx.currentTime;engine.o.frequency.setTargetAtTime(52+mv*9,t,.1);engine.o2.frequency.setTargetAtTime(27+mv*4.4,t,.1);engine.f.frequency.setTargetAtTime(350+mv*80,t,.1);engine.g.gain.setTargetAtTime(.022+mv*.0022,t,.1)}}catch(e){}}
 const motoNear=()=>Math.hypot(pos.x-moto.position.x,pos.z-moto.position.z)<3.6&&(mode==='swim'?pos.y>-2.6:mode==='walk'&&!jump);
-function ride(){setMode('moto');trans=1;mv=0;yaw=moto.userData.yaw;pitch=0;speed=0;air=100;up_=false;pos.set(moto.position.x,0,moto.position.z);pos.z=Math.min(pos.z,motoMaxZ(pos.x));splash();say('🛥️ ¡A toda máquina! Mantén ACELERAR y gira arrastrando.',4);if(navigator.vibrate)navigator.vibrate(40)}
-function getOff(){const y=yaw;moto.userData.yaw=y;moto.rotation.set(0,y,0,'YXZ');mv=0;setMode('swim');
+function ride(){setMode('moto');trans=1;motoStop();yaw=moto.userData.yaw;pitch=0;speed=0;air=100;up_=false;pos.set(moto.position.x,0,moto.position.z);pos.z=Math.min(pos.z,motoMaxZ(pos.x));splash();say('🛥️ ¡A toda máquina! Mantén ACELERAR y gira arrastrando.',4);if(navigator.vibrate)navigator.vibrate(40)}
+function getOff(){const y=yaw;moto.userData.yaw=y;moto.rotation.set(0,y,0,'YXZ');motoStop();setMode('swim');
  let x=moto.position.x+Math.cos(y)*1.3,z=moto.position.z-Math.sin(y)*1.3;pos.set(x,-.15,Math.min(z,swimMaxZ(x)));up_=true;pitch=0;speed=0;splash();say('¡Al agua! La moto te espera aquí.',3)}
+function motoSplash(n,pw){for(let i=0;i<n;i++){const f=foam[foamI=(foamI+1)%foam.length];if(!f.spray)continue;const a=Math.random()*6.283;f.life=1;f.m.visible=true;f.m.position.set(pos.x+Math.cos(a)*.9,my+.25,pos.z+Math.sin(a)*.9);f.v.set(Math.cos(a)*pw,1.2+Math.random()*pw,Math.sin(a)*pw)}}
 function motoStep(dt,go,ix,iy){
- const acc=go||iy<-.3,brake=iy>.35,target=acc?11:0;mv+=(target-mv)*Math.min(1,dt*(acc?.9:brake?2.5:.6));if(mv<.05)mv=0;
- yaw-=ix*1.7*dt*(.45+.55*Math.min(1,mv/4));
- let x=pos.x-Math.sin(yaw)*mv*dt,z=pos.z-Math.cos(yaw)*mv*dt;const cx=Math.max(-80,Math.min(46,x)),cz=Math.max(-110,Math.min(motoMaxZ(cx),z));
- if(cx!==x||cz!==z){mv*=Math.max(0,1-dt*4);if(msgT<=0)say(cz<z?'🪨 Por aquí hay rocas: gira hacia el mar.':'Aquí empieza el mar abierto: date la vuelta 🌊',2)}
- pos.set(cx,0,cz)}
+ const acc=go||iy<-.3,brake=iy>.35,was=mv;
+ // empuje, frenada y resistencia del agua
+ if(acc)mv+=(11-mv)*Math.min(1,dt*(mair?.2:.8));else mv-=(brake?5+.35*mv:.6+.18*mv+.025*mv*mv)*dt;
+ mv-=Math.abs(myr)*mv*.06*dt;if(mv<.05)mv=0;macc+=((mv-was)/Math.max(dt,.001)-macc)*Math.min(1,dt*5);
+ // el manillar responde con un poco de retraso; sin gas gira menos
+ myr+=(-ix*1.8*(.4+.6*Math.min(1,mv/4))*(acc?1:.85)-myr)*Math.min(1,dt*(mair?1:6));yaw+=myr*dt;
+ // derrape: la trayectoria tarda en seguir a la proa
+ const g=mair?0:Math.min(1,dt*4.3);mvx+=(-Math.sin(yaw)*mv-mvx)*g;mvz+=(-Math.cos(yaw)*mv-mvz)*g;
+ // las olas empujan cuesta abajo
+ if(seaA.value&&!mair){const h=seaAt(pos.x,pos.z),gx=(seaAt(pos.x+.6,pos.z)-h)/.6,gz=(seaAt(pos.x,pos.z+.6)-h)/.6;mvx-=gx*5*dt;mvz-=gz*5*dt}
+ let x=pos.x+mvx*dt,z=pos.z+mvz*dt;const cx=Math.max(-80,Math.min(46,x)),cz=Math.max(-110,Math.min(motoMaxZ(cx),z));
+ if(cx!==x||cz!==z){const k=Math.max(0,1-dt*4);mv*=k;mvx*=k;mvz*=k;if(msgT<=0)say(cz<z?'🪨 Por aquí hay rocas: gira hacia el mar.':'Aquí empieza el mar abierto: date la vuelta 🌊',2)}
+ pos.set(cx,0,cz);
+ // flotación: en las crestas rápidas la moto despega
+ const wh=seaAt(cx,cz),wvel=(wh-seaAt(cx-mvx*.06,cz-mvz*.06))/.06;mvy-=11*dt;my+=mvy*dt;
+ if(my<=wh){if(mair&&mvy<-2.2){motoSplash(30,2.6);mv*=.9;mvx*=.9;mvz*=.9;splash();if(navigator.vibrate)navigator.vibrate(35)}my=wh;mvy=seaA.value?Math.min(3.6,Math.max(-1,wvel*1.25)):0;mair=false}
+ else mair=my-wh>.12;
+ if(Math.abs(myr)>.9&&mv>6&&!mair&&Math.random()<dt*14)motoSplash(3,2.2)}
 function motoPose(ix){const k=Math.min(1,mv/11);
  if(mode!=='moto'){moto.position.y=.01+Math.sin(time*1.8)*.035;moto.rotation.set(Math.sin(time*1.3)*.02,moto.userData.yaw,Math.sin(time*1.7)*.03,'YXZ');return}
- const y=.02+Math.sin(time*3)*.02+Math.abs(Math.sin(time*6.5))*.09*k,rx=.05*k+Math.sin(time*6.5)*.025*k,rz=-ix*.22*k;
+ const e=.9,fx=-Math.sin(yaw),fz=-Math.cos(yaw),front=seaAt(pos.x+fx*e,pos.z+fz*e),back=seaAt(pos.x-fx*e,pos.z-fz*e),left=seaAt(pos.x+fz*e,pos.z-fx*e),right=seaAt(pos.x-fz*e,pos.z+fx*e);
+ const y=my+.02+Math.sin(time*3)*.02+(mair?0:Math.abs(Math.sin(time*6.5))*.08*k),rx=.09*k+Math.max(-.1,Math.min(.16,macc*.03))+Math.sin(time*6.5)*.02*k+(mair?Math.max(-.2,Math.min(.25,mvy*.08)):Math.atan((front-back)/(2*e))*.8),
+  rz=myr/1.8*.42*Math.min(1,mv/7)+Math.atan((right-left)/(2*e))*.6;
  moto.position.set(pos.x,y,pos.z);moto.rotation.set(rx,yaw,rz,'YXZ');
  sara.rotation.set(rx,yaw,rz,'YXZ');sara.position.set(pos.x,y-.14,pos.z+0);
  bodyG.position.y=.94;bodyG.rotation.x=-.16-.1*k;head.rotation.x=.12+.08*k;
@@ -1321,11 +1342,12 @@ function poolCam(){if(mode==='pool'||mode==='float'){tmp.set(pos.x+Math.sin(yaw)
  if(mode!=='dive'||!bomb)return false;
  if(bomb.phase==='score'){tmp.set(-11.45,4.1,14.2);look.set(-11.45,2.4,20.6)}else{const air=bomb.phase!=='board',fx=air?(bomb.phase==='splash'?LAND.x:pos.x):-6.6,fy=bomb.phase==='splash'?2.4:3.1;tmp.set(-13.2,4.9,8.8);look.set(Math.min(-7.6,fx*.85-.6),fy,15.6)}return true}
 // ---- eslalon con la moto de agua ----
-const GB=[[8,-30,-1,0,0,1],[-5,-30,-1,0,0,-1],[-18,-30,-1,0,0,1],[-31,-30,-1,0,0,-1],[-48,-41,0,-1,-1,0,5.6],
+const LV={facil:{name:'Fácil',key:'sara-eslalon-facil',oro:24,plata:32,GM:[23,-70],B:[[4,-30,-1,0,0,1],[-12,-30,-1,0,0,-1],[-28,-30,-1,0,0,1],[-46,-35,-.87,-.5,-.5,.87],[-57,-50,0,-1,-1,0],[-46,-65,.87,-.5,-.5,-.87],[-28,-70,1,0,0,-1],[-12,-70,1,0,0,1],[4,-70,1,0,0,-1]]},
+ dificil:{name:'Difícil',key:'sara-eslalon-dificil',oro:38,plata:50,GM:[-7,-99],B:[[8,-30,-1,0,0,1],[-5,-30,-1,0,0,-1],[-18,-30,-1,0,0,1],[-31,-30,-1,0,0,-1],[-48,-41,0,-1,-1,0,5.6],
  [-34,-52,1,0,0,1],[-22,-52,1,0,0,-1],[-10,-52,1,0,0,1],[6,-63,0,-1,1,0],[-8,-74,-1,0,0,-1],[-22,-74,-1,0,0,1],[-34,-76,-1,0,0,1],
- [-44,-86,0,-1,-1,0,4.5],[-38,-100,1,0,0,1],[-24,-100,1,0,0,-1]],
- GS=V(24,0,-20),GM=V(-7,0,-99),GY0=1.26;
-let gym=null,gBest=null;try{gBest=+localStorage.getItem('sara-eslalon3')||null}catch(e){}
+ [-44,-86,0,-1,-1,0,4.5],[-38,-100,1,0,0,1],[-24,-100,1,0,0,-1]]}};
+let GB=LV.facil.B;const GS=V(24,0,-20),GM=V(23,0,-70),GY0=1.26;
+let gym=null;const record=l=>{try{return +localStorage.getItem(LV[l].key)||null}catch(e){return null}};
 const label=(txt,bg,fg,w=256,h=96)=>{const t=tex(w,h,x=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`900 ${h*.66|0}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h*.54,w*.92)});return new THREE.MeshBasicMaterial({map:t})};
 const sign=(m,w,h,p,y)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);s.position.y=y;p.add(s);const d=s.clone();d.position.set(0,0,0);d.rotation.y=Math.PI;s.add(d);return s};
 const buoyG=(col,p)=>{const m=mat(col,{roughness:.35,emissive:lin(col).multiplyScalar(.18)});mesh(ball,m,p,0,.45,0,.85,.75,.85);mesh(cyl,0xffffff,p,0,1.15,0,.26,.7,.26);mesh(ball,m,p,0,1.6,0,.3,.3,.3);return m};
@@ -1334,39 +1356,47 @@ const startB=G();startB.position.copy(GS);scene.add(startB);buoyG(0xffc21c,start
 const flag=sign(label('🏁 ESLALON','#032a40','#ffe14d',384,128),2.1,.7,startB,3.25);flag.position.x=1.05;solo(startB);
 // recorrido (solo se ve mientras juegas)
 const course=G();course.visible=false;scene.add(course);
-const gbuoys=GB.map((q,i)=>{const g=G();g.position.set(q[0],0,q[1]);course.add(g);const m=buoyG(0xe8452c,g);const num=sign(label(String(i+1),'#ffffff','#032a40',96,96),.85,.85,g,2.35);return{g,m,num}});
-{const meta=G();meta.position.copy(GM);course.add(meta);for(const s of[-1,1]){const p=G();p.position.x=s*3;meta.add(p);buoyG(0xffffff,p);mesh(cyl,0xdddddd,p,0,2.3,0,.08,2.2,.08)}sign(label('META','#ffe14d','#032a40',512,96),6,1.1,meta,3.5);meta.rotation.y=-Math.PI/2}
+const gbuoys=LV.dificil.B.map((q,i)=>{const g=G();course.add(g);const m=buoyG(0xe8452c,g);const num=sign(label(String(i+1),'#ffffff','#032a40',96,96),.85,.85,g,2.35);return{g,m,num}});
+const gmeta=G();{const meta=gmeta;course.add(meta);for(const s of[-1,1]){const p=G();p.position.x=s*3;meta.add(p);buoyG(0xffffff,p);mesh(cyl,0xdddddd,p,0,2.3,0,.08,2.2,.08)}sign(label('META','#ffe14d','#032a40',512,96),6,1.1,meta,3.5);meta.rotation.y=-Math.PI/2}
 solo(course);
 // estela luminosa que rodea cada boya por su lado, y faro en la boya activa
-const gline=new THREE.CatmullRomCurve3([GS,...GB.map(q=>V(q[0]+q[4]*(q[6]||3.6),0,q[1]+q[5]*(q[6]||3.6))),GM],false,'centripetal'),GN=GB.length+1,
- gpts=[...Array(GN*40+1)].map((_,i)=>gline.getPoint(i/(GN*40))),gdist=[0];for(let i=1;i<gpts.length;i++)gdist[i]=gdist[i-1]+gpts[i].distanceTo(gpts[i-1]);
+let gpts=[],gdist=[0];
+function setLevel(l){const L=LV[l];GB=L.B;GM.set(L.GM[0],0,L.GM[1]);gmeta.position.copy(GM);
+ gbuoys.forEach((b,i)=>{b.g.visible=i<GB.length;if(i<GB.length)b.g.position.set(GB[i][0],0,GB[i][1])});
+ const c=new THREE.CatmullRomCurve3([GS,...GB.map(q=>V(q[0]+q[4]*(q[6]||3.6),0,q[1]+q[5]*(q[6]||3.6))),GM],false,'centripetal'),n=(GB.length+1)*40;
+ gpts=[...Array(n+1)].map((_,i)=>c.getPoint(i/n));gdist=[0];for(let i=1;i<gpts.length;i++)gdist[i]=gdist[i-1]+gpts[i].distanceTo(gpts[i-1])}
 const trailG=new THREE.CircleGeometry(.42,14);trailG.rotateX(-Math.PI/2);
 const gdots=[...Array(48)].map(()=>{const m=new THREE.Mesh(trailG,new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,depthWrite:false,fog:false,toneMapped:false}));m.renderOrder=3;course.add(m);return m});
 function trailStep(){const g=gym,lo=Math.max(0,g.n)*40,hi=Math.min(gpts.length-1,(g.n+2)*40);let near=lo,best=1e9;for(let i=lo;i<=Math.min(hi,lo+40);i++){const d=(gpts[i].x-pos.x)**2+(gpts[i].z-pos.z)**2;if(d<best){best=d;near=i}}
  const gap=1.7,flow=(time*3.5)%gap;let j=near,d=gdist[near]+2+flow;
- for(const m of gdots){while(j<hi&&gdist[j]<d)j++;const on=gdist[j]>=d;m.visible=on;if(on){const a=gpts[j-1],b=gpts[j],u=(d-gdist[j-1])/(gdist[j]-gdist[j-1]||1);m.position.set(a.x+(b.x-a.x)*u,.2,a.z+(b.z-a.z)*u);m.material.opacity=Math.min(1,(gdist[hi]-d)/9)*.95}d+=gap}}
+ for(const m of gdots){while(j<hi&&gdist[j]<d)j++;const on=gdist[j]>=d;m.visible=on;if(on){const a=gpts[j-1],b=gpts[j],u=(d-gdist[j-1])/(gdist[j]-gdist[j-1]||1);const x=a.x+(b.x-a.x)*u,z=a.z+(b.z-a.z)*u;m.position.set(x,.2+seaA.value*.22+seaAt(x,z),z);m.material.opacity=Math.min(1,(gdist[hi]-d)/9)*.95}d+=gap}}
 const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.55,.95,18,20,1,true),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));course.add(beacon);
 document.head.insertAdjacentHTML('beforeend','<style>#gym{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 74px);display:none;z-index:6;pointer-events:none;text-align:center;color:#fff;font:800 17px system-ui,sans-serif;text-shadow:0 1px 4px #000;white-space:nowrap}#gym b{display:block;font-size:34px;font-variant-numeric:tabular-nums}#gym i{display:block;font-style:normal;font-size:40px;line-height:1.1;color:#ffe14d}#gym em{display:block;font-style:normal;font-size:52px;color:#ffe14d}body.gym #selfie{display:none!important}</style>');
 document.body.insertAdjacentHTML('beforeend','<div id="gym"><span></span><b></b><i>➤</i><em></em></div>');
 const gymEl=$('gym'),gq=s=>gymEl.querySelector(s);
 function paintB(i,col){gbuoys[i].m.color.copy(lin(col));gbuoys[i].m.emissive.copy(lin(col).multiplyScalar(.18))}
-function gymStart(){gym={cd:3.2,t:0,n:0,fail:0,hit:{},flash:'',ft:0,end:0};GB.forEach((q,i)=>paintB(i,0xe8452c));course.visible=true;startB.visible=false;document.body.classList.add('gym');
- pos.set(GS.x,0,GS.z);yaw=GY0;mv=0;speed=0;trans=1;say('Sigue la estela amarilla',3.2)}
+function gymStart(level){$('gsel').style.display='none';setLevel(level);gym={level,hard:level==='dificil',cd:3.2,t:0,n:0,fail:0,hit:{},flash:'',ft:0,end:0};GB.forEach((q,i)=>paintB(i,0xe8452c));course.visible=true;startB.visible=false;document.body.classList.add('gym');
+ pos.set(GS.x,0,GS.z);yaw=GY0;motoStop();speed=0;trans=1;say(gym.hard?'🌊 ¡Mar revuelto! Sigue la estela':'Sigue la estela amarilla',3.2)}
 function gymEnd(){gym=null;course.visible=false;startB.visible=true;gymEl.style.display='none';document.body.classList.remove('gym')}
+document.head.insertAdjacentHTML('beforeend','<style>#gsel{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(3,30,50,.55)}#gsel div{display:flex;flex-direction:column;gap:10px;width:min(300px,84vw)}#gsel b{color:#fff;text-align:center;font:900 26px system-ui,sans-serif}#gsel button{border:0;border-radius:18px;padding:14px;font:800 19px system-ui,sans-serif;background:#ffe14d;color:#032a40}#gsel button small{display:block;font:600 13px system-ui,sans-serif}#gsel button.no{background:#fff;font-size:15px;padding:10px}</style>');
+document.body.insertAdjacentHTML('beforeend','<div id="gsel"><div role="dialog" aria-label="Elige la dificultad"><b>🏁 Eslalon</b><button data-l="facil"></button><button data-l="dificil"></button><button class="no">Cancelar</button></div></div>');
+function gymMenu(){motoStop();playing=false;sw(false);const el=$('gsel');for(const b of el.querySelectorAll('[data-l]')){const l=b.dataset.l,rec=record(l);b.innerHTML=(l==='facil'?'😎 Fácil<small>Mar en calma · 9 boyas':'🌊 Difícil<small>Con olas · 15 boyas')+(rec?` · Récord ${rec.toFixed(1)} s`:'')+'</small>'}el.style.display='flex'}
+$('gsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gsel').style.display='none';playing=true;if(b.dataset.l)gymStart(b.dataset.l)});
 const gymFlash=(s)=>{gym.flash=s;gym.ft=1.2};
 function gymStep(dt){
- startB.position.y=Math.sin(time*1.8)*.08;startB.rotation.z=Math.sin(time*1.3)*.04;flag.rotation.y=Math.sin(time*2.4)*.25;
+ startB.position.y=Math.sin(time*1.8)*.08;startB.rotation.z=Math.sin(time*1.3)*.04;flag.rotation.y=Math.sin(time*2.4)*.25;startB.position.y+=seaAt(GS.x,GS.z);
+ seaA.value+=((gym&&gym.hard&&mode==='moto'?1:0)-seaA.value)*Math.min(1,dt*1.2);if(!gym&&seaA.value<.02)seaA.value=0;
  if(!gym)return;if(mode!=='moto'){gymEnd();return}
  const g=gym,prev=g.prev||pos.clone();
- gbuoys.forEach((b,i)=>{b.g.position.y=Math.sin(time*2+i)*.08;b.num.rotation.y=Math.atan2(cam.position.x-b.g.position.x,cam.position.z-b.g.position.z)});
+ gbuoys.forEach((b,i)=>{b.g.position.y=Math.sin(time*2+i)*.08+seaAt(b.g.position.x,b.g.position.z);b.num.rotation.y=Math.atan2(cam.position.x-b.g.position.x,cam.position.z-b.g.position.z)});
  gymEl.style.display=playing?'block':'none';if(!playing)return;
- if(g.cd>0){const was=Math.ceil(g.cd);g.cd-=dt;pos.set(GS.x,0,GS.z);yaw=GY0;mv=0;if(Math.ceil(g.cd)<was&&g.cd>0)jingle(false);if(g.cd<=0)gymFlash('¡YA!')}
+ if(g.cd>0){const was=Math.ceil(g.cd);g.cd-=dt;pos.set(GS.x,0,GS.z);yaw=GY0;motoStop();if(Math.ceil(g.cd)<was&&g.cd>0)jingle(false);if(g.cd<=0)gymFlash('¡YA!')}
  else{g.t+=dt;
   GB.forEach((q,i)=>{if(!g.hit[i]&&Math.hypot(pos.x-q[0],pos.z-q[1])<1.6){g.hit[i]=1;mv*=.55;g.t+=1;gymFlash('+1 s');if(navigator.vibrate)navigator.vibrate(60)}});
   if(g.n<GB.length){const q=GB[g.n],u0=(prev.x-q[0])*q[2]+(prev.z-q[1])*q[3],u1=(pos.x-q[0])*q[2]+(pos.z-q[1])*q[3],s=(pos.x-q[0])*q[4]+(pos.z-q[1])*q[5];
    if(u0<0&&u1>=0&&Math.abs(s)<13){if(s>0){paintB(g.n,0x2fbf6a);gymFlash('¡Bien!');jingle(false)}else{paintB(g.n,0x7a1420);g.fail++;g.t+=3;gymFlash('+3 s');if(navigator.vibrate)navigator.vibrate([60,40,60])}g.n++}}
-  else if(Math.hypot(pos.x-GM.x,pos.z-GM.z)<4.5){const t=g.t,m=t<34&&!g.fail?'🥇 Oro':t<44?'🥈 Plata':'🥉 Bronce',rec=gBest===null||t<gBest;if(rec){gBest=t;try{localStorage.setItem('sara-eslalon3',t.toFixed(2))}catch(e){}}
-   gymEnd();jingle(true);confetti();say(`${m} · ${t.toFixed(1)} s${rec?' · ¡Nuevo récord!':` · Récord: ${gBest.toFixed(1)} s`}`,5);return}}
+  else if(Math.hypot(pos.x-GM.x,pos.z-GM.z)<4.5){const t=g.t,L=LV[g.level],old=record(g.level),m=t<L.oro&&!g.fail?'🥇 Oro':t<L.plata?'🥈 Plata':'🥉 Bronce',rec=old===null||t<old;if(rec){try{localStorage.setItem(L.key,t.toFixed(2))}catch(e){}}
+   gymEnd();jingle(true);confetti();say(`${L.name}: ${m} · ${t.toFixed(1)} s${rec?' · ¡Nuevo récord!':` · Récord: ${old.toFixed(1)} s`}`,5);return}}
  g.prev=pos.clone();
  // estela, faro y marcador
  const last=g.n>=GB.length,q=GB[Math.min(g.n,GB.length-1)],tx=last?GM.x:q[0]+q[4]*3.6,tz=last?GM.z:q[1]+q[5]*3.6;
