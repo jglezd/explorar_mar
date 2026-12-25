@@ -888,7 +888,7 @@ function shoot(){if(!playing||mode!=='swim'||rg)return;const t=target();
  const pr_=rewards();if(pr_)setTimeout(()=>showPrize(pr_),900);
  if(!old&&got()===5){const fin=()=>{if(winBusy)return setTimeout(fin,300);playing=false;sw(false);$('end').classList.add('show')};setTimeout(fin,1500)}}
 $('shot').addEventListener('pointerdown',shoot);
-function recordsCard(){const s=v=>v?v.toFixed(1)+' s':'—';return`<div class="card"><b>🏆 Tus récords</b><span>🤸 Salto en bomba: ${best?best+' puntos':'—'}<br>😎 Eslalon fácil: ${s(record('facil'))}<br>🌊 Eslalon difícil: ${s(record('dificil'))}<br>🎥 Vídeo de la raya: ${rayRec()?rayRec()+' puntos':'—'}</span></div>`}
+function recordsCard(){const s=v=>v?v.toFixed(1)+' s':'—';return`<div class="card"><b>🏆 Tus récords</b><span>🤸 Salto en bomba: ${best?best+' puntos':'—'}<br>😎 Eslalon fácil: ${s(record('facil'))}<br>🌊 Eslalon difícil: ${s(record('dificil'))}<br>🎥 Vídeo del chucho: ${rayRec()?rayRec()+' puntos':'—'}</span></div>`}
 function album(){playing=false;sw(false);$('cards').innerHTML=recordsCard()+cats.map(k=>found[k.key]?`<div class="card"><img alt="${k.name}" src="${found[k.key]}"><b>${k.name} 🐱</b><span>${k.fact}</span></div>`:`<div class="card no"><b>???</b><span>Una gatita escondida en tierra.</span></div>`).join('')+animals.map(a=>{const p=photos[a.name];return p?`<div class="card"><img alt="${a.name}" src="${p.img}"><b>${a.name} · ${p.score} pts</b><span>${a.fact}</span></div>`:`<div class="card no"><b>???</b><span>${a.name==='Angelote'?'Pista: mira bien la arena.':a.name==='Caballito de mar'?'Pista: busca entre las algas altas.':'Todavía sin foto.'}</span></div>`}).join('');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>🐚 Conchas ${shellsGot.length}/10</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+conchas.map(k=>shellsGot.includes(k.i)?`<div><img alt="${k.name}" src="${shellPic(k.i)}" style="width:100%;border-radius:10px"><b style="display:block">${k.name}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${k.hint}</span></div>`).join('')+'</div></div>');$('cards').insertAdjacentHTML('beforeend',`<div class="card no" style="grid-column:1/-1;width:100%"><b>👙 Bañadores ${ropa.own.length-1}/4</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+SUITS.map(([n,how],i)=>!i?'':ropa.own.includes(i)?`<div><img alt="${n}" src="${pics[i].toDataURL()}" style="width:100%;border-radius:10px"><b style="display:block">${n}</b></div>`:`<div style="align-self:center;padding:8px"><b>???</b><br><span>${how}</span></div>`).join('')+'</div></div>');if(selfies.length)$('cards').insertAdjacentHTML('afterbegin',`<div class="card no" style="grid-column:1/-1;width:100%;padding:12px"><b>🤳 Tus selfies</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">`+selfies.map(u=>`<img class="selfie" alt="Selfie de Sara" src="${u}">`).join('')+'</div></div>');$('end').classList.remove('show');$('album').classList.add('show')}
 $('albumBtn').onclick=album;$('see').onclick=album;
 $('close').onclick=()=>{$('album').classList.remove('show');playing=true};
@@ -1554,7 +1554,7 @@ function gymStep(dt){
  g.ft-=dt;gq('span').textContent=last?'¡A la meta!':`Boya ${g.n+1} de ${GB.length}`;gq('b').textContent=g.t.toFixed(1)+' s';gq('i').style.visibility=Math.abs(rel)>.7?'visible':'hidden';gq('i').style.transform=`rotate(${-90-rel*180/Math.PI}deg)`;
  gq('em').textContent=g.cd>0?Math.min(3,Math.ceil(g.cd)):g.ft>0?g.flash:''}
 const ripples=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m});
-// ---- minijuego «Grabar la raya» (Radazul) ----
+// ---- minijuego «Grabar al chucho» (Radazul) ----
 const RC=V(-332,-6.5,-97),RBUOY=V(-332,0,-84),RKEY='sara-raya',RSTAR=[150,280,420];
 {const f1=floorY,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},bank=(x,z)=>-12.4+5.9*sm((26-Math.hypot(x-RC.x,(z-RC.z)*1.15))/13);
  floorY=(x,z)=>Math.max(f1(x,z),bank(x,z));
@@ -1566,7 +1566,7 @@ const RC=V(-332,-6.5,-97),RBUOY=V(-332,0,-84),RKEY='sara-raya',RSTAR=[150,280,42
   mesh(st,[0x4a4a46,0x5d574c,0x3d4238][i%3],scene,x,y,z,.3+i%5*.16,.25+i%3*.14,.3+i%4*.15).rotation.y=a;
   for(let k=0;k<4;k++){const w=mesh(wc,[0x3f7a45,0x6c8a3a,0x8a5a3a][i%3],scene,x+Math.sin(k*2.2)*.6,y,z+Math.cos(k*2.2)*.6,1,.5+(i+k)%4*.3,1);w.rotation.z=Math.sin(i+k)*.3;w.castShadow=false}}}
 const rBuoy=G();rBuoy.position.copy(RBUOY);scene.add(rBuoy);buoyG(0x8a4fd8,rBuoy);mesh(cyl,0xdddddd,rBuoy,0,2.3,0,.07,2.2,.07);
-const rFlag=sign(label('🎥 RAYA','#032a40','#ffe14d',320,128),1.8,.72,rBuoy,3.1);solo(rBuoy);
+const rFlag=sign(label('🎥 CHUCHO','#032a40','#ffe14d',320,128),1.8,.72,rBuoy,3.1);solo(rBuoy);
 const rRay=chucho();rRay.scale.setScalar(1.15);rRay.visible=false;scene.add(rRay);solo(rRay);
 const rSand=[...Array(26)].map(()=>{const m=new THREE.Mesh(ball,new THREE.MeshBasicMaterial({color:0xd8cba6,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);return m});
 document.head.insertAdjacentHTML('beforeend','<style>#rec{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 66px);display:none;z-index:6;pointer-events:none;text-align:center;color:#fff;font:800 17px system-ui,sans-serif;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}#rec span i{color:#ff3b30;font-style:normal}#rec b{display:block;font-size:30px}#rec em{display:block;font-style:normal;font-size:19px;color:#ffe14d;min-height:24px}body.rec #msg,body.rec #selfie,body.rec #shot,body.rec #albumBtn{display:none!important}body.rec.replay .act,body.rec.replay #joy,body.rec.replay #hud,body.rec.replay #acts,body.rec.replay #mask{display:none!important}#frame.good{border-color:#3dff8f;box-shadow:0 0 18px #3dff8f99}#rres{position:fixed;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px);background:linear-gradient(#0000 40%,rgba(3,30,50,.85))}#rres div{display:flex;flex-direction:column;gap:10px;width:min(300px,84vw);text-align:center;color:#fff;font:800 18px system-ui,sans-serif}#rres strong{font-size:44px;letter-spacing:6px}#rres button{border:0;border-radius:18px;padding:14px;font:800 19px system-ui,sans-serif;background:#ffe14d;color:#032a40}#rres button.no{background:#fff}</style>');
@@ -1580,7 +1580,7 @@ function rayStart(){rg={phase:'rec',cd:3,t:0,pts:0,flee:0,ev:null,et:0,ne:7,ei:0
  cam.position.set(pos.x,pos.y+.35,pos.z);camL.set(pos.x,pos.y,pos.z-5)}
 function rayQuit(){rg=null;rRay.visible=false;sara.visible=true;rSand.forEach(m=>m.visible=false);document.body.classList.remove('rec','replay');$('rec').style.display='none';$('rres').style.display='none';$('frame').classList.remove('good')}
 function rayAct(){if(rg)return rg.phase==='rec'?['✖ DEJAR DE GRABAR',rayQuit]:null;
- if(mode==='swim'&&Math.hypot(pos.x-RBUOY.x,pos.z-RBUOY.z)<7)return['🎥 GRABAR LA RAYA',rayStart];return undefined}
+ if(mode==='swim'&&Math.hypot(pos.x-RBUOY.x,pos.z-RBUOY.z)<7)return['🎥 GRABAR AL CHUCHO',rayStart];return undefined}
 function rayFinish(){const g=rg;g.phase='replay';playing=false;sw(false);document.body.classList.add('replay');$('frame').classList.remove('good');rSand.forEach(m=>m.visible=false);
  // los 8 segundos con más puntos
  const W=120,c=g.clip;let sum=0,best=-1,i0=0;for(let i=0;i<c.length;i++){sum+=c[i][11];if(i>=W)sum-=c[i-W][11];if(sum>best){best=sum;i0=Math.max(0,i-W+1)}}
@@ -1597,7 +1597,7 @@ function rayCam(dt){
   cam.position.set(m(0),m(1),m(2));camL.set(m(3),m(4),m(5));let d=b[9]-a[9];d=Math.atan2(Math.sin(d),Math.cos(d));rayPlace(m(6),m(7),m(8),a[9]+d*u,m(10),m(12));
   q('span').innerHTML='▶ TU VÍDEO';q('b').textContent='';q('em').textContent='';
   if(!g.shown&&g.rt*15>=len)rayShow();tmp.copy(cam.position);look.copy(camL);return true}
- if(mode!=='swim'||Math.hypot(pos.x-RC.x,pos.z-RC.z)>34){rayQuit();say('Te has alejado demasiado de la raya 🎥',2.5);return false}
+ if(mode!=='swim'||Math.hypot(pos.x-RC.x,pos.z-RC.z)>34){rayQuit();say('Te has alejado demasiado del chucho 🎥',2.5);return false}
  const r=rRay.position,d=r.distanceTo(pos),counting=g.cd<=0;
  if(playing){
   if(!counting){const was=Math.ceil(g.cd);g.cd-=dt;air=100;if(Math.ceil(g.cd)<was&&g.cd>0)jingle(false);if(g.cd<=0){g.flash='¡Grabando!';g.ft=1.2}}
@@ -1605,7 +1605,7 @@ function rayCam(dt){
   // momentazos
   if(counting&&!g.ev&&g.t>g.ne&&!g.flee){g.ev=['giro','arena','salto'][g.ei++%3];g.et=0;g.ne=g.t+9}
   if(g.ev){g.et+=dt;if(g.et>3)g.ev=null}
-  if(counting&&!g.flee&&(d<1.7||(d<2.4&&speed>2.5))){g.flee=2.2;g.ev=null;g.flash='¡La has asustado!';g.ft=1.6;if(navigator.vibrate)navigator.vibrate(60)}
+  if(counting&&!g.flee&&(d<1.7||(d<2.4&&speed>2.5))){g.flee=2.2;g.ev=null;g.flash='¡Lo has asustado!';g.ft=1.6;if(navigator.vibrate)navigator.vibrate(60)}
   g.flee=Math.max(0,g.flee-dt);
   // recorrido de la raya
   const k=time*(g.ev==='arena'?.6:1);let tx=RC.x+Math.sin(k*.19)*10+Math.sin(k*.47)*2,tz=RC.z+Math.sin(k*.31+2)*6,ty=-4.4+Math.sin(k*.53)*.7,sp=1.5;
@@ -1631,7 +1631,7 @@ function rayCam(dt){
  if(playing&&counting){g.pts+=gain*10*dt;g.acc+=dt;while(g.acc>=1/15){g.acc-=1/15;g.clip.push([cam.position.x,cam.position.y,cam.position.z,camL.x,camL.y,camL.z,r.x,r.y,r.z,rRay.rotation.y,rRay.rotation.z,gain,g.ft_])}}
  g.ft-=dt;const left=Math.max(0,60-g.t);
  q('span').innerHTML=`<i>${Math.floor(time*2)%2?'●':'○'}</i> REC ${left>59?'1:00':'0:'+String(Math.ceil(left)).padStart(2,'0')}`;q('b').textContent=Math.round(g.pts)+' pts';
- q('em').textContent=g.cd>0?Math.ceil(g.cd):g.ft>0?g.flash:up_?'Respirando… arrastra abajo para volver':air<30?'⚠️ ¡Sube a respirar!':g.ev&&gain>0?'⭐ ¡Momentazo! ×2':g.ev?'⭐ ¡Momentazo!':rv.z>=1||off>1?'Busca la raya':d>6?'Acércate más':'';
+ q('em').textContent=g.cd>0?Math.ceil(g.cd):g.ft>0?g.flash:up_?'Respirando… arrastra abajo para volver':air<30?'⚠️ ¡Sube a respirar!':g.ev&&gain>0?'⭐ ¡Momentazo! ×2':g.ev?'⭐ ¡Momentazo!':rv.z>=1||off>1?'Busca al chucho':d>6?'Acércate más':'';
  if(left<=0)rayFinish();tmp.copy(cam.position);look.copy(camL);return true}
 
 function step(dt){time+=dt;
@@ -1698,7 +1698,7 @@ function step(dt){time+=dt;
  posado(dt);
  cam.lookAt(camL);sky.position.copy(cam.position);
  if(playing&&(pos.x<-236)!==inRad){inRad=pos.x<-236;if(inRad)say('📍 ¡Bienvenida a Radazul!',3.5)}
- const under=cam.position.y<0;scene.background.copy(under?deep:haze);scene.fog.color.copy(scene.background);scene.fog.near=under?2.5:70;scene.fog.far=under?21:320;$('mask').style.opacity=under&&mode==='swim'?1:0;sky.visible=!under;rays.forEach(m=>m.visible=under);school.visible=motes.visible=under;motes.position.set(cam.position.x+Math.sin(time*.2),Math.min(cam.position.y,-4)+Math.sin(time*.3)*.3,cam.position.z);motes.visible=under&&cam.position.y<-2;
+ const under=cam.position.y<0;scene.background.copy(under?deep:haze);scene.fog.color.copy(scene.background);scene.fog.near=under?2.5:70;scene.fog.far=under?21:320;const cf=under?22:600;if(cam.far!==cf){cam.far=cf;cam.updateProjectionMatrix()}$('mask').style.opacity=under&&mode==='swim'?1:0;sky.visible=!under;rays.forEach(m=>m.visible=under);school.visible=motes.visible=under;motes.position.set(cam.position.x+Math.sin(time*.2),Math.min(cam.position.y,-4)+Math.sin(time*.3)*.3,cam.position.z);motes.visible=under&&cam.position.y<-2;
  $('air').firstChild.style.width=air+'%';
  if(opening>0&&opening<1){opening=Math.min(1,opening+dt);chest.lid.rotation.x=-1.9*opening}
  glow.visible=!opening;glow.scale.setScalar(2.2+Math.sin(time*3)*.5);
@@ -1720,6 +1720,18 @@ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 $('c').addEventListener('webglcontextrestored',()=>renderer.shadowMap.needsUpdate=true);
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;step(dt);blobs();renderer.render(scene,cam);
  if(raw<.2){ft+=raw;if(++fn===90){if(ft/fn>1/34&&pr>1){pr=Math.max(1,pr-.3);renderer.setPixelRatio(pr);size()}fn=ft=0}}}
+// trocea las mallas grandes del escenario en cuadros de 72 m: la cámara solo dibuja los que ve
+function trocear(C=72){for(const m of scene.children.slice()){if(!m.isMesh||m.isInstancedMesh||m.children.length||Array.isArray(m.material))continue;
+ const g=m.geometry,P=g.attributes.position,I=g.index,nt=(I?I.count:P.count)/3;if(nt<9000)continue;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<45)continue;
+ m.updateMatrixWorld();const cells=new Map(),a=new THREE.Vector3();
+ for(let t=0;t<nt;t++){let x=0,z=0;for(let k=0;k<3;k++){a.fromBufferAttribute(P,I?I.getX(t*3+k):t*3+k).applyMatrix4(m.matrixWorld);x+=a.x;z+=a.z}const key=Math.floor(x/3/C)+','+Math.floor(z/3/C);let l=cells.get(key);if(!l)cells.set(key,l=[]);l.push(t)}
+ if(cells.size<2)continue;
+ for(const list of cells.values()){const out=new THREE.BufferGeometry(),map=new Map(),src=[],idx=[];
+  for(const t of list)for(let k=0;k<3;k++){const v=I?I.getX(t*3+k):t*3+k;let n=map.get(v);if(n===undefined){n=src.length;map.set(v,n);src.push(v)}idx.push(n)}
+  for(const name in g.attributes){const A=g.attributes[name],z=A.itemSize,d=new A.array.constructor(src.length*z);for(let i=0;i<src.length;i++)for(let k=0;k<z;k++)d[i*z+k]=A.array[src[i]*z+k];out.setAttribute(name,new THREE.BufferAttribute(d,z,A.normalized))}
+  if(I)out.setIndex(idx);const c=new THREE.Mesh(out,m.material);c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);c.castShadow=m.castShadow;c.receiveShadow=m.receiveShadow;c.renderOrder=m.renderOrder;c.visible=m.visible;scene.add(c)}
+ scene.remove(m);g.dispose()}}
+trocear();
 window.sReady=true;counters();setMode('walk');cam.position.set(-24,17,-34);
 requestAnimationFrame(loop);
 </script>
